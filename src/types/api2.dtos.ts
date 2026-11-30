@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-11-26 14:45:52
+Date: 2026-11-30 13:02:00
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -4265,6 +4265,19 @@ export module CodeMashApi2 {
     }
   }
 
+  export class ImportFileFromUrlResponse extends ResponseBase {
+    public path?: string;
+    public fileName?: string;
+    public sizeBytes?: number;
+    public contentType?: string;
+    public verified?: boolean;
+
+    public constructor(init?: Partial<ImportFileFromUrlResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class ListFilesResponse extends ResponseBase {
     public list?: PaginatedResponse<FileResourceRefDto>;
     public folders?: string[];
@@ -4548,6 +4561,31 @@ export module CodeMashApi2 {
     public publicFolders?: IList<PublicFolderDto>;
 
     public constructor(init?: Partial<GetFolderFilesResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class ImportFileFromLinkResponse extends ResponseBase {
+    public path?: string;
+    public fileName?: string;
+    public sizeBytes?: number;
+    public contentType?: string;
+    public verified?: boolean;
+
+    public constructor(init?: Partial<ImportFileFromLinkResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class RequestFileUploadLinkResponse extends ResponseBase {
+    public uploadUrl?: string;
+    public method?: string;
+    public contentType?: string;
+    public next?: string;
+
+    public constructor(init?: Partial<RequestFileUploadLinkResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -8221,6 +8259,47 @@ export module CodeMashApi2 {
   }
 
   /** @description Files */
+  // @Route("/{version}/files/{filesIntegrationId}/import", "POST")
+  // @Api(Description="Files")
+  // @DataContract
+  export class ImportFileFromUrlRequest
+    extends CodeMashRequestBase
+    implements IReturn<ImportFileFromUrlResponse>
+  {
+    // @DataMember
+    public filesIntegrationId: string;
+
+    // @DataMember
+    public url: string;
+
+    // @DataMember
+    public path: string;
+
+    // @DataMember
+    public fileName?: string;
+
+    // @DataMember
+    public ownerUserId?: string;
+
+    // @DataMember
+    public reassignOwner?: boolean;
+
+    public constructor(init?: Partial<ImportFileFromUrlRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'ImportFileFromUrlRequest';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new ImportFileFromUrlResponse();
+    }
+  }
+
+  /** @description Files */
   // @Route("/{version}/files/{filesIntegrationId}", "GET")
   // @Api(Description="Files")
   // @DataContract
@@ -8938,9 +9017,9 @@ export module CodeMashApi2 {
     }
   }
 
-  /** @description Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer. */
+  /** @description What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer. */
   // @Route("/{version}/code/workflows/resume/{Token}", "GET")
-  // @Api(Description="Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
+  // @Api(Description="What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
   // @DataContract
   export class OpenCodeWorkflowResumeLink
     extends RequestBase
@@ -8966,9 +9045,9 @@ export module CodeMashApi2 {
     }
   }
 
-  /** @description Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity. */
+  /** @description Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity. */
   // @Route("/{version}/code/workflows/resume/{Token}", "POST")
-  // @Api(Description="Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
+  // @Api(Description="Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
   // @DataContract
   export class UseCodeWorkflowResumeLink
     extends RequestBase
@@ -9896,6 +9975,35 @@ export module CodeMashApi2 {
     }
   }
 
+  // @Route("/{version}/files/upload-link/commit", "POST")
+  export class CommitFileUploadLink extends CodeMashRequestBase implements IReturn<EmptyResponse> {
+    /** @description The files integration id, as given to request_file_upload_link. */
+    // @ApiMember(Description="The files integration id, as given to request_file_upload_link.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description The same Path as given to request_file_upload_link. */
+    // @ApiMember(Description="The same Path as given to request_file_upload_link.", IsRequired=true)
+    public path: string;
+
+    /** @description Optional. The name people see; the last part of Path when absent. */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    public fileName?: string;
+
+    public constructor(init?: Partial<CommitFileUploadLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'CommitFileUploadLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new EmptyResponse();
+    }
+  }
+
   // @Route("/{version}/files/item", "GET")
   export class GetFile extends CodeMashRequestBase implements IReturn<GetFileResponse> {
     /** @description The files integration id to read from, from get_files_integrations. */
@@ -9946,6 +10054,78 @@ export module CodeMashApi2 {
     }
     public createResponse() {
       return new GetFolderFilesResponse();
+    }
+  }
+
+  // @Route("/{version}/files/import", "POST")
+  export class ImportFileFromLink
+    extends CodeMashRequestBase
+    implements IReturn<ImportFileFromLinkResponse>
+  {
+    /** @description The files integration id to store into, from get_files_integrations. */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description The public https link of the file. Signed links are fine; their query is never shown or logged. */
+    // @ApiMember(Description="The public https link of the file. Signed links are fine; their query is never shown or logged.", IsRequired=true)
+    public url: string;
+
+    /** @description Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4. */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.", IsRequired=true)
+    public path: string;
+
+    /** @description Optional. The name people see; the last part of Path when absent. */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    public fileName?: string;
+
+    public constructor(init?: Partial<ImportFileFromLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'ImportFileFromLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new ImportFileFromLinkResponse();
+    }
+  }
+
+  // @Route("/{version}/files/upload-link", "POST")
+  export class RequestFileUploadLink
+    extends CodeMashRequestBase
+    implements IReturn<RequestFileUploadLinkResponse>
+  {
+    /** @description The files integration id to store into, from get_files_integrations. */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description Where the file goes, folders included, e.g. marketing/launch/cover.png. */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/cover.png.", IsRequired=true)
+    public path: string;
+
+    /** @description The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header. */
+    // @ApiMember(Description="The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.", IsRequired=true)
+    public fileContentType: string;
+
+    /** @description Optional. How long the link works, in seconds (default 15 minutes). */
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    public expirationSeconds?: number;
+
+    public constructor(init?: Partial<RequestFileUploadLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'RequestFileUploadLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new RequestFileUploadLinkResponse();
     }
   }
 

@@ -171,6 +171,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "CommitFileUploadLink": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "CompletePaymentsIntegrationConnect": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -1651,6 +1655,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "ImportFileFromLink": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "ImportUsersRequest": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -1937,6 +1945,10 @@
   },
   "RequestAccountPasswordResetRequest": {
     "requiresAuth": false,
+    "returnsBytes": false
+  },
+  "RequestFileUploadLink": {
+    "requiresAuth": true,
     "returnsBytes": false
   },
   "RequestImportUploadUrlRequest": {

@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-11-26 14:45:54
+Date: 2026-11-30 13:02:01
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -10288,6 +10288,9 @@ export module CodeMashHub2 {
     // @DataMember
     public deactivationViaEmail?: MembershipEmailActionSettingsDto;
 
+    // @DataMember
+    public passwordChangedViaEmail?: MembershipEmailActionSettingsDto;
+
     public constructor(init?: Partial<MembershipEmailPreferencesDto>) {
       (Object as any).assign(this, init);
     }
@@ -15890,9 +15893,61 @@ export module CodeMashHub2 {
   }
 
   // @DataContract
+  export class AuthenticateResponse implements IHasSessionId, IHasBearerToken {
+    // @DataMember(Order=1)
+    public userId?: string;
+
+    // @DataMember(Order=2)
+    public sessionId?: string;
+
+    // @DataMember(Order=3)
+    public userName?: string;
+
+    // @DataMember(Order=4)
+    public displayName?: string;
+
+    // @DataMember(Order=5)
+    public referrerUrl?: string;
+
+    // @DataMember(Order=6)
+    public bearerToken?: string;
+
+    // @DataMember(Order=7)
+    public refreshToken?: string;
+
+    // @DataMember(Order=8)
+    public refreshTokenExpiry?: string;
+
+    // @DataMember(Order=9)
+    public profileUrl?: string;
+
+    // @DataMember(Order=10)
+    public roles?: string[];
+
+    // @DataMember(Order=11)
+    public permissions?: string[];
+
+    // @DataMember(Order=12)
+    public authProvider?: string;
+
+    // @DataMember(Order=13)
+    public responseStatus?: ResponseStatus;
+
+    // @DataMember(Order=14)
+    public meta?: { [index: string]: string };
+
+    public constructor(init?: Partial<AuthenticateResponse>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
   export class CreateAccountResponse extends IdResponse {
     // @DataMember
     public token?: string;
+
+    // @DataMember
+    public auth?: AuthenticateResponse;
 
     public constructor(init?: Partial<CreateAccountResponse>) {
       super(init);
@@ -18272,6 +18327,31 @@ export module CodeMashHub2 {
     }
   }
 
+  export class ImportFileFromLinkResponse extends ResponseBase {
+    public path?: string;
+    public fileName?: string;
+    public sizeBytes?: number;
+    public contentType?: string;
+    public verified?: boolean;
+
+    public constructor(init?: Partial<ImportFileFromLinkResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class RequestFileUploadLinkResponse extends ResponseBase {
+    public uploadUrl?: string;
+    public method?: string;
+    public contentType?: string;
+    public next?: string;
+
+    public constructor(init?: Partial<RequestFileUploadLinkResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class GetCollectionImportResponse extends ResponseBase {
     public result?: CollectionImportDto;
 
@@ -18750,55 +18830,6 @@ export module CodeMashHub2 {
 
     public constructor(init?: Partial<RunDiagnosticHealthCheckResponse>) {
       super(init);
-      (Object as any).assign(this, init);
-    }
-  }
-
-  // @DataContract
-  export class AuthenticateResponse implements IHasSessionId, IHasBearerToken {
-    // @DataMember(Order=1)
-    public userId?: string;
-
-    // @DataMember(Order=2)
-    public sessionId?: string;
-
-    // @DataMember(Order=3)
-    public userName?: string;
-
-    // @DataMember(Order=4)
-    public displayName?: string;
-
-    // @DataMember(Order=5)
-    public referrerUrl?: string;
-
-    // @DataMember(Order=6)
-    public bearerToken?: string;
-
-    // @DataMember(Order=7)
-    public refreshToken?: string;
-
-    // @DataMember(Order=8)
-    public refreshTokenExpiry?: string;
-
-    // @DataMember(Order=9)
-    public profileUrl?: string;
-
-    // @DataMember(Order=10)
-    public roles?: string[];
-
-    // @DataMember(Order=11)
-    public permissions?: string[];
-
-    // @DataMember(Order=12)
-    public authProvider?: string;
-
-    // @DataMember(Order=13)
-    public responseStatus?: ResponseStatus;
-
-    // @DataMember(Order=14)
-    public meta?: { [index: string]: string };
-
-    public constructor(init?: Partial<AuthenticateResponse>) {
       (Object as any).assign(this, init);
     }
   }
@@ -24435,8 +24466,8 @@ export module CodeMashHub2 {
     extends CodeMashRequestBase
     implements IReturn<GetMembershipEmailBindingsResponse>
   {
-    /** @description Welcome, Verification, PasswordReset, Invitation, Deactivation or LoginAlert. */
-    // @ApiMember(Description="Welcome, Verification, PasswordReset, Invitation, Deactivation or LoginAlert.", IsRequired=true)
+    /** @description Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert or PasswordChanged. */
+    // @ApiMember(Description="Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert or PasswordChanged.", IsRequired=true)
     public setting: string;
 
     /** @description The template to check (tmpl_…). Omit = the template chosen now, else the built-in one. */
@@ -24538,12 +24569,20 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Setting = 'RegistrationTemplate': the welcome e-mail template id (tmpl_…) of this environment; empty = no welcome e-mail in this environment (a sign-up trigger may send it instead).")
     public welcomeEmailTemplate?: string;
 
-    /** @description With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value. */
-    // @ApiMember(Description="With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.")
+    /** @description Setting = 'AllowPasswordChangedEmail': true = a password change or a finished reset sends the "Your password was changed" security e-mail (the default), false = it sends nothing. */
+    // @ApiMember(Description="Setting = 'AllowPasswordChangedEmail': true = a password change or a finished reset sends the \"Your password was changed\" security e-mail (the default), false = it sends nothing.")
+    public allowPasswordChangedEmail?: boolean;
+
+    /** @description Setting = 'PasswordChangedTemplate': the "Password changed" e-mail template id (tmpl_…) of this environment; empty = the built-in "Password changed" template. */
+    // @ApiMember(Description="Setting = 'PasswordChangedTemplate': the \"Password changed\" e-mail template id (tmpl_…) of this environment; empty = the built-in \"Password changed\" template.")
+    public passwordChangedEmailTemplate?: string;
+
+    /** @description With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate, PasswordChangedTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value. */
+    // @ApiMember(Description="With a template setting (RegistrationTemplate, PasswordResetTemplate, UserInvitationTemplate, UserVerificationTemplate, UserDeactivationTemplate, PasswordChangedTemplate) or Setting = 'EmailBindings': the values of the template's tokens Norbix does not fill (GET membership/settings/email-bindings lists them). Omit = keep the stored ones; the save is refused while a token has no value.")
     public bindings?: MembershipTokenBindingDto[];
 
-    /** @description Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert). */
-    // @ApiMember(Description="Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert).")
+    /** @description Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert, PasswordChanged). */
+    // @ApiMember(Description="Setting = 'EmailBindings': which e-mail the bindings are for (Welcome, Verification, PasswordReset, Invitation, Deactivation, LoginAlert, PasswordChanged).")
     public bindingsEvent?: string;
 
     public minLength: number;
@@ -30056,9 +30095,9 @@ export module CodeMashHub2 {
     }
   }
 
-  /** @description Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer. */
+  /** @description What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer. */
   // @Route("/{version}/code/workflows/resume/{Token}", "GET")
-  // @Api(Description="Beta: what a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
+  // @Api(Description="What a workflow's one-click link will do — no sign-in, nothing changes. POST the same URL to answer.")
   // @DataContract
   export class OpenCodeWorkflowResumeLink
     extends RequestBase
@@ -30084,9 +30123,9 @@ export module CodeMashHub2 {
     }
   }
 
-  /** @description Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity. */
+  /** @description Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity. */
   // @Route("/{version}/code/workflows/resume/{Token}", "POST")
-  // @Api(Description="Beta: answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
+  // @Api(Description="Answers a workflow's waiting step with a one-click link — no sign-in; the run goes on as the workflow's execution identity.")
   // @DataContract
   export class UseCodeWorkflowResumeLink
     extends RequestBase
@@ -34419,6 +34458,35 @@ export module CodeMashHub2 {
     }
   }
 
+  // @Route("/{version}/files/upload-link/commit", "POST")
+  export class CommitFileUploadLink extends CodeMashRequestBase implements IReturn<EmptyResponse> {
+    /** @description The files integration id, as given to request_file_upload_link. */
+    // @ApiMember(Description="The files integration id, as given to request_file_upload_link.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description The same Path as given to request_file_upload_link. */
+    // @ApiMember(Description="The same Path as given to request_file_upload_link.", IsRequired=true)
+    public path: string;
+
+    /** @description Optional. The name people see; the last part of Path when absent. */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    public fileName?: string;
+
+    public constructor(init?: Partial<CommitFileUploadLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'CommitFileUploadLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new EmptyResponse();
+    }
+  }
+
   // @Route("/{version}/files/item", "GET")
   export class GetFile extends CodeMashRequestBase implements IReturn<GetFileResponse> {
     /** @description The files integration id to read from, from get_files_integrations. */
@@ -34469,6 +34537,78 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new GetFolderFilesResponse();
+    }
+  }
+
+  // @Route("/{version}/files/import", "POST")
+  export class ImportFileFromLink
+    extends CodeMashRequestBase
+    implements IReturn<ImportFileFromLinkResponse>
+  {
+    /** @description The files integration id to store into, from get_files_integrations. */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description The public https link of the file. Signed links are fine; their query is never shown or logged. */
+    // @ApiMember(Description="The public https link of the file. Signed links are fine; their query is never shown or logged.", IsRequired=true)
+    public url: string;
+
+    /** @description Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4. */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/scene-1.mp4.", IsRequired=true)
+    public path: string;
+
+    /** @description Optional. The name people see; the last part of Path when absent. */
+    // @ApiMember(Description="Optional. The name people see; the last part of Path when absent.")
+    public fileName?: string;
+
+    public constructor(init?: Partial<ImportFileFromLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'ImportFileFromLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new ImportFileFromLinkResponse();
+    }
+  }
+
+  // @Route("/{version}/files/upload-link", "POST")
+  export class RequestFileUploadLink
+    extends CodeMashRequestBase
+    implements IReturn<RequestFileUploadLinkResponse>
+  {
+    /** @description The files integration id to store into, from get_files_integrations. */
+    // @ApiMember(Description="The files integration id to store into, from get_files_integrations.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description Where the file goes, folders included, e.g. marketing/launch/cover.png. */
+    // @ApiMember(Description="Where the file goes, folders included, e.g. marketing/launch/cover.png.", IsRequired=true)
+    public path: string;
+
+    /** @description The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header. */
+    // @ApiMember(Description="The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.", IsRequired=true)
+    public fileContentType: string;
+
+    /** @description Optional. How long the link works, in seconds (default 15 minutes). */
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    public expirationSeconds?: number;
+
+    public constructor(init?: Partial<RequestFileUploadLink>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'RequestFileUploadLink';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new RequestFileUploadLinkResponse();
     }
   }
 

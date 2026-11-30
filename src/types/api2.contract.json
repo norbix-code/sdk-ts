@@ -39,6 +39,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "CommitFileUploadLink": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "CommitUploadRequest": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -439,6 +443,14 @@
     "requiresAuth": false,
     "returnsBytes": false
   },
+  "ImportFileFromLink": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "ImportFileFromUrlRequest": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "InsertManyRequest": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -596,6 +608,10 @@
     "returnsBytes": false
   },
   "ReplaceOneRequest": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "RequestFileUploadLink": {
     "requiresAuth": true,
     "returnsBytes": false
   },
