@@ -15949,6 +15949,9 @@ export module CodeMashHub2 {
     // @DataMember
     public auth?: AuthenticateResponse;
 
+    // @DataMember
+    public meta?: { [index: string]: string };
+
     public constructor(init?: Partial<CreateAccountResponse>) {
       super(init);
       (Object as any).assign(this, init);

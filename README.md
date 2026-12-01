@@ -426,7 +426,7 @@ await norbix.api.database.find(
 
 Every generated endpoint method accepts the same `{ bearerToken?, timeoutMs?, env?, region? }` options as its second argument.
 
-> **Project vs account scope.** `projectId` is required by the API surface. `accountId` is optional: when set, the client sends it as the `norbix-account-id` header. Sign-up (`hub.account.createAccount`), accepting an invitation (`hub.account.createTeamMemberFromInvitation`), listing regions (`hub.account.getAccountRegions` / `hub.regions.list`) and verifying the account (`hub.account.verifyAccount`, which takes `accountId` in its request) need no token and no `accountId` — they are sent with no `Authorization` header.
+> **Project vs account scope.** `projectId` is required by the API surface. `accountId` is optional: when set, the client sends it as the `norbix-account-id` header. Sign-up (`hub.account.createAccount`), accepting an invitation (`hub.account.createTeamMemberFromInvitation`), listing regions (`hub.account.getAccountRegions` / `hub.regions.list`) and verifying the account (`hub.account.verifyAccount`, which takes `accountId` in its request) need no token and no `accountId` — they are sent with no `Authorization` header. Where the installation asks for an e-mail sign-in code (the managed service does), the sign-up answer has no `auth`: its `meta` says a 6-digit code was e-mailed (`method: "EmailCode"`, `sentTo`: the masked address). Sign in with the same e-mail and password plus `meta.signInCode` — the right code signs in and also verifies the account's e-mail, so no separate verification link is needed.
 
 <!-- END: AUTH_AND_CONFIG -->
 
