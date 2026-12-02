@@ -715,6 +715,10 @@
     "requiresAuth": false,
     "returnsBytes": false
   },
+  "SignInWithSocialIdTokenRequest": {
+    "requiresAuth": false,
+    "returnsBytes": false
+  },
   "SocialSignInCallbackRequest": {
     "requiresAuth": false,
     "returnsBytes": false

@@ -1,6 +1,7 @@
 import { NorbixError, NorbixSessionExpiredError } from '../client/errors.js'; // @hand-written
 import {
   clearPkceVerifier,
+  createNonce,
   createPkcePair,
   storePkceVerifier,
   takePkceVerifier,
@@ -12,6 +13,7 @@ import type {
   BrowserSignInResult,
   SignInCredentials,
   SignInResult,
+  SignInWithIdTokenInput,
   SocialProvider,
   SocialRedirectOptions,
   SocialReturn,
@@ -149,13 +151,14 @@ export class AuthModule {
 
   /**
    * The URL that starts a project social sign-in:
-   * `GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&env=…][&mode=…][&returnUrl=…][&codeChallenge=…]`.
+   * `GET {api}/{version}/membership/auth/social/{provider}?projectId=…[&env=…][&returnUrl=…][&codeChallenge=…]`.
    * Not a call: the browser navigates there and the gateway answers with a
    * redirect to the provider. A navigation carries no headers, so the project id
    * and a non-PROD env travel in the query. The same URL is
    * `startUrl` (`{api}{startPath}`) from the public config's `auth.socialSignIn`, plus your
-   * `mode` / `returnUrl` / `codeChallenge`. With a `codeChallenge` (see
-   * `createPkcePair`), the exchange needs the matching `codeVerifier`.
+   * `returnUrl` / `codeChallenge`. Without a `returnUrl` the gateway comes back
+   * to the environment's Admin Portal `/oauth/callback`. With a `codeChallenge`
+   * (see `createPkcePair`), the exchange needs the matching `codeVerifier`.
    */
   socialSignInUrl = (
     provider: SocialProvider | string,
@@ -166,7 +169,6 @@ export class AuthModule {
       path: '/{version}/membership/auth/social/{provider}',
       request: {
         provider,
-        mode: options.mode,
         returnUrl: options.returnUrl,
         codeChallenge: options.codeChallenge,
       },
@@ -202,26 +204,14 @@ export class AuthModule {
       scope: 'unauthenticated',
       ...overrides,
     });
-    if (!answer?.bearerToken) {
-      throw new NorbixError({
-        message: 'The social sign-in answer carries no bearer token.',
-        status: 0,
-        code: 'NORBIX_NO_TOKEN',
-      });
-    }
-    return {
-      bearerToken: answer.bearerToken,
-      userId: answer.userId,
-      displayName: answer.displayName,
-      expiresAt: answer.expiresAt,
-      credentialVersion: answer.meta?.['credentialVersion'],
-    };
+    return socialResultOf(answer);
   };
 
   /**
    * Browser only: send the page to `socialSignInUrl(provider, options)`. Pass a
-   * `returnUrl` (or use a mode whose page is your return page), and on that page
-   * call `completeSocialSignIn()`.
+   * `returnUrl` (your return page; without one the gateway comes back to the
+   * environment's Admin Portal `/oauth/callback`), and on that page call
+   * `completeSocialSignIn()`.
    *
    * PKCE by default: makes a verifier, keeps it in `sessionStorage` (one per
    * provider) and sends its challenge; `completeSocialSignIn` sends it back and
@@ -284,29 +274,31 @@ export class AuthModule {
   };
 
   /**
-   * Native apps (React Native, Expo; no platform dependency): the start of a
-   * social sign-in with PKCE. Makes a verifier and answers the start URL (with
-   * `mode` and the S256 `codeChallenge`) and the verifier. Open `url` in the
-   * system browser auth session (e.g. `expo-web-browser`
-   * `openAuthSessionAsync(url, redirectUrl)`), keep `codeVerifier` in memory,
-   * and when the app's callback opens call `completeSocialSignInFromUrl`.
-   * Nothing is stored.
+   * Native apps (React Native, Expo; no platform dependency): the browser way
+   * on a phone, with PKCE. Makes a verifier and answers the start URL (with
+   * `returnUrl` = your app link and the S256 `codeChallenge`) and the
+   * verifier. The app link must be saved, exactly, in the project's Membership
+   * → App return addresses. Open `url` in the system browser auth session
+   * (e.g. `expo-web-browser` `openAuthSessionAsync(url, returnUrl)`), keep
+   * `codeVerifier` in memory, and when the app's callback opens call
+   * `completeSocialSignInFromUrl`. Nothing is stored. Prefer
+   * `signInWithIdToken` when the provider has a native sign-in.
    */
   beginSocialSignIn = async (
     provider: SocialProvider | string,
     options: BeginSocialSignInOptions,
   ): Promise<SocialSignInStart> => {
-    if (!options?.mode) {
+    if (!options?.returnUrl) {
       throw new NorbixError({
         message:
-          'beginSocialSignIn needs a mode: the OAuth mode whose Callback URL is the app address.',
+          'beginSocialSignIn needs a returnUrl: the app link saved in Membership → App return addresses.',
         status: 0,
-        code: 'NORBIX_NO_MODE',
+        code: 'NORBIX_NO_RETURN_URL',
       });
     }
     const pair = await createPkcePair();
     const url = this.socialSignInUrl(provider, {
-      mode: options.mode,
+      returnUrl: options.returnUrl,
       env: options.env,
       codeChallenge: pair.codeChallenge,
     });
@@ -331,6 +323,58 @@ export class AuthModule {
     const result = await this.exchangeSocialCode(answer.provider, answer.code, options);
     return { kind: 'signedIn', provider: answer.provider, result };
   };
+
+  /**
+   * POST /{version}/membership/auth/social/{provider}/id-token. Native sign-in
+   * on a phone: the app signs in with the provider's own SDK (Sign in with
+   * Apple, Google Sign-In, Facebook, Microsoft, Okta) and sends the token it
+   * got. Norbix checks the token's signature, issuer, audience (your app),
+   * expiry and nonce, and answers the same JWT as `exchangeSocialCode`. Call
+   * `norbix.setBearerToken(result.bearerToken)`.
+   *
+   * Send `idToken`, or for Facebook on Android `accessToken`. `rawNonce`: from
+   * `createNonce()`, required when the token carries a nonce. GitHub and X
+   * have no ID token: use the browser way (`beginSocialSignIn`). Errors:
+   * CM-ERRORS-MEMBERSHIP-063 (token refused, `meta.Reason`), -049 (provider
+   * not offered), -054 (refused: `email_in_use`, `invite_only`, …).
+   */
+  signInWithIdToken = async (
+    provider: SocialProvider | string,
+    input: SignInWithIdTokenInput,
+    options: RequestOverrideOptions = {},
+  ): Promise<SocialSignInResult> => {
+    if (!input?.idToken && !input?.accessToken) {
+      throw new NorbixError({
+        message:
+          'signInWithIdToken needs an idToken (or, for Facebook on Android, an accessToken).',
+        status: 0,
+        code: 'NORBIX_NO_ID_TOKEN',
+      });
+    }
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/id-token',
+      method: 'POST',
+      request: {
+        provider,
+        idToken: input.idToken,
+        accessToken: input.accessToken,
+        rawNonce: input.rawNonce,
+        givenName: input.givenName,
+        familyName: input.familyName,
+      },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      ...options,
+    });
+    return socialResultOf(answer);
+  };
+
+  /**
+   * A fresh nonce for `signInWithIdToken`: `{ rawNonce, hashedNonce }`. Same as
+   * the top-level `createNonce()` export.
+   */
+  createNonce = createNonce;
   // @hand-written:end
 }
 
@@ -342,4 +386,24 @@ function passwordChangeOf(meta: { [key: string]: string } | undefined): {
   passwordChangeRequired?: true;
 } {
   return meta?.['passwordChangeRequired'] === 'true' ? { passwordChangeRequired: true } : {};
+}
+
+/** The social sign-in answer (exchange or ID token) as the app's result. */
+function socialResultOf(
+  answer: CodeMashApi2.SocialSignInTokenResponse | undefined,
+): SocialSignInResult {
+  if (!answer?.bearerToken) {
+    throw new NorbixError({
+      message: 'The social sign-in answer carries no bearer token.',
+      status: 0,
+      code: 'NORBIX_NO_TOKEN',
+    });
+  }
+  return {
+    bearerToken: answer.bearerToken,
+    userId: answer.userId,
+    displayName: answer.displayName,
+    expiresAt: answer.expiresAt,
+    credentialVersion: answer.meta?.['credentialVersion'],
+  };
 }
