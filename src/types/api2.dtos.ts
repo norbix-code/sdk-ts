@@ -1072,6 +1072,8 @@ export module CodeMashApi2 {
     public provider: string;
     public displayName: string;
     public startPath: string;
+    public startUrl?: string;
+    public callbackUrl?: string;
 
     public constructor(init?: Partial<PublicSocialSignInDto>) {
       (Object as any).assign(this, init);

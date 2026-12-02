@@ -381,6 +381,30 @@ export interface SocialRedirectOptions extends Omit<SocialSignInUrlOptions, 'cod
   pkce?: boolean;
 }
 
+/**
+ * Options of `api.auth.beginSocialSignIn(...)` (native apps: React Native,
+ * Expo). `mode` names the integration's OAuth mode whose Callback URL is the
+ * app's own address (`com.example.app://auth/callback`, or a universal / App
+ * Link). Do not use `returnUrl` in an app: it must be https on an allowed origin.
+ */
+export interface BeginSocialSignInOptions {
+  /** The OAuth mode for this app (e.g. `ios`, `android`). */
+  mode: string;
+  /** Project environment. Default: the client's `env`; PROD adds nothing to the URL. */
+  env?: string;
+}
+
+/** What `api.auth.beginSocialSignIn(...)` answers. */
+export interface SocialSignInStart {
+  /** Open it in the system browser auth session (never an embedded WebView). */
+  url: string;
+  /**
+   * Keep it in memory until the app's callback opens, then pass it to
+   * `completeSocialSignInFromUrl`. Never put it in a URL or in storage other apps can read.
+   */
+  codeVerifier: string;
+}
+
 /** Options of `api.membership.redirectToLinkIdentity(...)`. */
 export interface LinkRedirectOptions {
   mode?: string;
