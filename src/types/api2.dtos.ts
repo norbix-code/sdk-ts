@@ -6166,9 +6166,6 @@ export module CodeMashApi2 {
     public provider: string;
 
     // @DataMember
-    public mode?: string;
-
-    // @DataMember
     public returnUrl?: string;
 
     // @DataMember
@@ -6370,14 +6367,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="google, apple, microsoft, github, facebook, x or okta.", IsRequired=true)
     public provider: string;
 
-    /** @description Name of the integration's OAuth mode (which app page to come back to). Default: the only mode, else the first by name. */
+    /** @description The app page the user comes back to, with ?code=…&provider=… or ?error=…. Absolute https (http only on localhost) with its origin in the project's allowed origins, or exactly one of the project's app return addresses (e.g. myapp://auth/callback). Not sent: the environment's Admin Portal /oauth/callback (JSON 052 when there is no portal). Refused: the browser goes to the portal's /oauth/callback with error=return_url_not_allowed (JSON 052 without a portal). */
     // @DataMember
-    // @ApiMember(Description="Name of the integration's OAuth mode (which app page to come back to). Default: the only mode, else the first by name.")
-    public mode?: string;
-
-    /** @description Optional app page to come back to (success and failure). Absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal. Wins over the mode's pages. Refused: the browser goes to the mode's failure page with error=return_url_not_allowed (JSON 052 when the mode has none). */
-    // @DataMember
-    // @ApiMember(Description="Optional app page to come back to (success and failure). Absolute https (http only on localhost), origin in the project's allowed origins or the project's own hosted Admin Portal. Wins over the mode's pages. Refused: the browser goes to the mode's failure page with error=return_url_not_allowed (JSON 052 when the mode has none).")
+    // @ApiMember(Description="The app page the user comes back to, with ?code=…&provider=… or ?error=…. Absolute https (http only on localhost) with its origin in the project's allowed origins, or exactly one of the project's app return addresses (e.g. myapp://auth/callback). Not sent: the environment's Admin Portal /oauth/callback (JSON 052 when there is no portal). Refused: the browser goes to the portal's /oauth/callback with error=return_url_not_allowed (JSON 052 without a portal).")
     public returnUrl?: string;
 
     /** @description Optional PKCE S256 challenge of the app: base64url (no padding) SHA-256 of a random code verifier the app keeps (43 characters). When set, the exchange needs the matching codeVerifier, so only the browser / app that started can use the one-time code. Strongly recommended for web apps. */
@@ -6464,6 +6456,59 @@ export module CodeMashApi2 {
     }
     public getTypeName() {
       return 'ExchangeSocialSignInCodeRequest';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new SocialSignInTokenResponse();
+    }
+  }
+
+  /** @description Membership */
+  // @Route("/{version}/membership/auth/social/{Provider}/id-token", "POST")
+  // @Api(Description="Membership")
+  // @DataContract
+  export class SignInWithSocialIdTokenRequest
+    extends CodeMashRequestBase
+    implements IReturn<SocialSignInTokenResponse>
+  {
+    /** @description google, apple, microsoft, facebook or okta (GitHub and X have no ID token: use the browser sign-in). */
+    // @DataMember
+    // @ApiMember(Description="google, apple, microsoft, facebook or okta (GitHub and X have no ID token: use the browser sign-in).", IsRequired=true)
+    public provider: string;
+
+    /** @description The provider's ID token (a JWT) the app got from the provider's own sign-in on the phone. Its audience must be the integration's client id, a native client id (Google), the app bundle id or Services ID (Apple), or the app id (Facebook Limited Login). */
+    // @DataMember
+    // @ApiMember(Description="The provider's ID token (a JWT) the app got from the provider's own sign-in on the phone. Its audience must be the integration's client id, a native client id (Google), the app bundle id or Services ID (Apple), or the app id (Facebook Limited Login).")
+    public idToken?: string;
+
+    /** @description Facebook on Android only: the Facebook access token, checked with Facebook (debug_token) instead of an ID token. */
+    // @DataMember
+    // @ApiMember(Description="Facebook on Android only: the Facebook access token, checked with Facebook (debug_token) instead of an ID token.")
+    public accessToken?: string;
+
+    /** @description The random nonce the app made before asking the provider. Required when the token carries a nonce (as is, or its SHA-256 hex — Apple). */
+    // @DataMember
+    // @ApiMember(Description="The random nonce the app made before asking the provider. Required when the token carries a nonce (as is, or its SHA-256 hex — Apple).")
+    public rawNonce?: string;
+
+    /** @description Apple only: the given name the app received on the user's first sign-in (Apple never puts it in the token). */
+    // @DataMember
+    // @ApiMember(Description="Apple only: the given name the app received on the user's first sign-in (Apple never puts it in the token).")
+    public givenName?: string;
+
+    /** @description Apple only: the family name the app received on the user's first sign-in. */
+    // @DataMember
+    // @ApiMember(Description="Apple only: the family name the app received on the user's first sign-in.")
+    public familyName?: string;
+
+    public constructor(init?: Partial<SignInWithSocialIdTokenRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'SignInWithSocialIdTokenRequest';
     }
     public getMethod() {
       return 'POST';

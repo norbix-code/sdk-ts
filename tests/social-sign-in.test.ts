@@ -75,20 +75,27 @@ describe('api.auth.socialSignInUrl', () => {
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('encodes mode and returnUrl, after the project id', () => {
+  it('encodes returnUrl after the project id, and sends no mode', () => {
     const { norbix } = client();
     const url = norbix.api.auth.socialSignInUrl('github', {
-      mode: 'Admin portal & app',
       returnUrl: 'https://app.example.com/oauth/callback?next=/a b&x=1',
     });
     expect(url).toBe(
       'https://api.test/v3/membership/auth/social/github?projectId=pr_1' +
-        '&mode=Admin%20portal%20%26%20app' +
         '&returnUrl=https%3A%2F%2Fapp.example.com%2Foauth%2Fcallback%3Fnext%3D%2Fa%20b%26x%3D1',
     );
     const query = new URL(url).searchParams;
-    expect(query.get('mode')).toBe('Admin portal & app');
+    expect(query.has('mode')).toBe(false);
     expect(query.get('returnUrl')).toBe('https://app.example.com/oauth/callback?next=/a b&x=1');
+  });
+
+  it('an app link is a returnUrl too (custom scheme, exact)', () => {
+    const { norbix } = client();
+    const url = norbix.api.auth.socialSignInUrl('google', { returnUrl: 'myapp://auth/callback' });
+    expect(url).toBe(
+      'https://api.test/v3/membership/auth/social/google?projectId=pr_1' +
+        '&returnUrl=myapp%3A%2F%2Fauth%2Fcallback',
+    );
   });
 
   it('puts a non-PROD env in the query (a navigation carries no norbix-env header)', () => {
@@ -181,13 +188,12 @@ describe('api.auth.exchangeSocialCode', () => {
 });
 
 describe('api.membership.startLinkIdentity / finishLinkIdentity', () => {
-  it('start: POST /v3/membership/auth/{UserId}/link-identity/start with { provider, mode, returnUrl }', async () => {
+  it('start: POST /v3/membership/auth/{UserId}/link-identity/start with { provider, returnUrl }', async () => {
     const { norbix, mock } = client(
       { bearerToken: 'jwt-1' },
       { body: { authorizeUrl: 'https://accounts.example/authorize?x=1' } },
     );
     const answer = await norbix.api.membership.startLinkIdentity('usr_1', 'google', {
-      mode: 'app',
       returnUrl: 'https://app.example.com/settings',
     });
 
@@ -197,14 +203,13 @@ describe('api.membership.startLinkIdentity / finishLinkIdentity', () => {
     );
     expect(JSON.parse(mock.lastCall!.body!)).toEqual({
       provider: 'google',
-      mode: 'app',
       returnUrl: 'https://app.example.com/settings',
     });
     expect(mock.lastCall!.headers.get('Authorization')).toBe('Bearer jwt-1');
     expect(answer).toEqual({ authorizeUrl: 'https://accounts.example/authorize?x=1' });
   });
 
-  it('start: the body is { provider } when no mode or returnUrl is given', async () => {
+  it('start: the body is { provider } when no returnUrl is given', async () => {
     const { norbix, mock } = client(
       { bearerToken: 'jwt-1' },
       { body: { authorizeUrl: 'https://a' } },
@@ -388,16 +393,15 @@ describe('PKCE on the wire', () => {
   const challenge = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM';
   const verifier = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 
-  it('socialSignInUrl: codeChallenge in the query, after mode and returnUrl', () => {
+  it('socialSignInUrl: codeChallenge in the query, after returnUrl', () => {
     const { norbix } = client();
     expect(
       norbix.api.auth.socialSignInUrl('google', {
-        mode: 'app',
         returnUrl: 'https://app.test/cb',
         codeChallenge: challenge,
       }),
     ).toBe(
-      'https://api.test/v3/membership/auth/social/google?projectId=pr_1&mode=app' +
+      'https://api.test/v3/membership/auth/social/google?projectId=pr_1' +
         `&returnUrl=https%3A%2F%2Fapp.test%2Fcb&codeChallenge=${challenge}`,
     );
   });

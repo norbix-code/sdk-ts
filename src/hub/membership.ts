@@ -6,7 +6,7 @@ import type { CodeMashHub2 } from '../types/hub2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: membership
- * Endpoints: 53
+ * Endpoints: 54
  */
 export class MembershipModule {
   constructor(private readonly transport: Transport) {}
@@ -725,6 +725,25 @@ export class MembershipModule {
     return this.transport.send<CodeMashHub2.EmptyResponse>({
       target: 'hub',
       path: '/{version}/membership/authentication',
+      method: 'PUT',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * PUT /{version}/membership/authentication/app-return-urls
+   * Request DTO: UpdateAppReturnUrls
+   */
+  updateAppReturnUrls = (
+    request: Partial<CodeMashHub2.UpdateAppReturnUrls> = {} as Partial<CodeMashHub2.UpdateAppReturnUrls>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.EmptyResponse> => {
+    return this.transport.send<CodeMashHub2.EmptyResponse>({
+      target: 'hub',
+      path: '/{version}/membership/authentication/app-return-urls',
       method: 'PUT',
       request,
       pathParams: [],

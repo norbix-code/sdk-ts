@@ -995,23 +995,11 @@ export module CodeMashHub2 {
     }
   }
 
-  export class OAuthModeConfig {
-    public name: DisplayName;
-    public callbackUrl: string;
-    public failureRedirectUrl?: string;
-    public roleName?: RoleName;
-
-    public constructor(init?: Partial<OAuthModeConfig>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
   export class OktaMembershipIntegrationRequest extends MembershipIntegrationRequest {
     public provider: MembershipProvider;
     public domain: string;
     public clientId: string;
     public clientSecret: string;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<OktaMembershipIntegrationRequest>) {
       super(init);
@@ -1023,7 +1011,6 @@ export module CodeMashHub2 {
     public provider: MembershipProvider;
     public apiKey: string;
     public apiSecretKey: string;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<XMembershipIntegrationRequest>) {
       super(init);
@@ -1035,7 +1022,7 @@ export module CodeMashHub2 {
     public provider: MembershipProvider;
     public clientId: string;
     public clientSecret: string;
-    public oAuthModes?: OAuthModeConfig[];
+    public nativeClientIds?: string[];
 
     public constructor(init?: Partial<GoogleMembershipIntegrationRequest>) {
       super(init);
@@ -1048,7 +1035,6 @@ export module CodeMashHub2 {
     public tenantId: string;
     public clientId: string;
     public clientSecret: string;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<MicrosoftMembershipIntegrationRequest>) {
       super(init);
@@ -1060,7 +1046,6 @@ export module CodeMashHub2 {
     public provider: MembershipProvider;
     public clientId: string;
     public clientSecret: string;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<GitHubMembershipIntegrationRequest>) {
       super(init);
@@ -1072,7 +1057,6 @@ export module CodeMashHub2 {
     public provider: MembershipProvider;
     public appId: string;
     public appSecret: string;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<MetaMembershipIntegrationRequest>) {
       super(init);
@@ -1088,7 +1072,6 @@ export module CodeMashHub2 {
     public keyId: string;
     public privateKey: string;
     public isProduction: boolean;
-    public oAuthModes?: OAuthModeConfig[];
 
     public constructor(init?: Partial<AppleMembershipIntegrationRequest>) {
       super(init);
@@ -3714,6 +3697,7 @@ export module CodeMashHub2 {
 
   export class GoogleMembershipIntegrationDto extends MembershipIntegrationDto {
     public clientId: string;
+    public nativeClientIds: string[] = [];
 
     public constructor(init?: Partial<GoogleMembershipIntegrationDto>) {
       super(init);
@@ -10496,6 +10480,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public flows: string[] = [];
+
+    // @DataMember
+    public appReturnUrls: string[] = [];
 
     public constructor(init?: Partial<MembershipAuthenticationViewDto>) {
       (Object as any).assign(this, init);
@@ -24721,6 +24708,29 @@ export module CodeMashHub2 {
     }
     public getTypeName() {
       return 'UpdateAuthenticationSettings';
+    }
+    public getMethod() {
+      return 'PUT';
+    }
+    public createResponse() {
+      return new EmptyResponse();
+    }
+  }
+
+  /** @description Replaces the app return addresses a social sign-in may come back to. */
+  // @Route("/{version}/membership/authentication/app-return-urls", "PUT")
+  // @Api(Description="Replaces the app return addresses a social sign-in may come back to.")
+  export class UpdateAppReturnUrls extends CodeMashRequestBase implements IReturn<EmptyResponse> {
+    /** @description The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed. */
+    // @ApiMember(Description="The complete new list, e.g. [\"myapp://auth/callback\"]. Exact match; whatever is not in the list stops being allowed.")
+    public urls: string[] = [];
+
+    public constructor(init?: Partial<UpdateAppReturnUrls>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'UpdateAppReturnUrls';
     }
     public getMethod() {
       return 'PUT';

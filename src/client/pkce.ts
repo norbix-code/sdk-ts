@@ -45,6 +45,39 @@ export async function pkceChallenge(codeVerifier: string): Promise<string> {
   return base64Url(digest);
 }
 
+/** What `createNonce()` answers. */
+export interface NoncePair {
+  /** 43 random characters `[A-Za-z0-9-_]` (32 bytes, base64url). Send it to Norbix as `rawNonce`. */
+  rawNonce: string;
+  /** Lower-case hex SHA-256 of `rawNonce` (64 characters). Give it to Sign in with Apple as the request nonce. */
+  hashedNonce: string;
+}
+
+/**
+ * A fresh nonce for a native sign-in with a provider ID token. Give the
+ * provider `hashedNonce` (Sign in with Apple) or `rawNonce` (Google), then send
+ * `rawNonce` to `api.auth.signInWithIdToken`. Norbix checks that the token's
+ * nonce matches, so a stolen token cannot be replayed. Needs
+ * `globalThis.crypto.getRandomValues` (React Native: a polyfill such as
+ * `react-native-get-random-values`); SHA-256 is built in, so it runs on
+ * Hermes without `crypto.subtle`.
+ */
+export function createNonce(): NoncePair {
+  const bytes = new Uint8Array(32);
+  randomSource().getRandomValues(bytes);
+  const rawNonce = base64Url(bytes);
+  return { rawNonce, hashedNonce: sha256Hex(rawNonce) };
+}
+
+/** Lower-case hex SHA-256 of an ASCII string (a nonce). Exported for tests. */
+export function sha256Hex(text: string): string {
+  const data = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i++) data[i] = text.charCodeAt(i) & 0xff;
+  let out = '';
+  for (const byte of sha256(data)) out += byte.toString(16).padStart(2, '0');
+  return out;
+}
+
 function randomSource(): Pick<Crypto, 'getRandomValues'> {
   const crypto = (globalThis as { crypto?: Crypto }).crypto;
   if (typeof crypto?.getRandomValues !== 'function') {

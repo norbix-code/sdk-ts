@@ -14,13 +14,13 @@ export {
   readErrorBody,
 } from './client/errors.js';
 export type { NorbixErrorItem, NorbixErrorPayload } from './client/errors.js';
-export { createPkcePair, pkceChallenge } from './client/pkce.js';
+export { createNonce, createPkcePair, pkceChallenge } from './client/pkce.js';
 export {
   projectHostLabel,
   projectApiBaseUrl,
   PROJECT_HOST_LABEL_PLACEHOLDER,
 } from './client/projectHost.js';
-export type { PkcePair } from './client/pkce.js';
+export type { NoncePair, PkcePair } from './client/pkce.js';
 export type {
   BeginSocialSignInOptions,
   BrowserSignInResult,
@@ -33,6 +33,7 @@ export type {
   NorbixConfig,
   SignInCredentials,
   SignInResult,
+  SignInWithIdTokenInput,
   SocialProvider,
   SocialReturn,
   SocialSignInCompletion,

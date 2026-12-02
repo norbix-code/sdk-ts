@@ -1161,6 +1161,30 @@ export class MembershipModule {
   };
 
   /**
+   * POST /{version}/membership/auth/social/{Provider}/id-token — the raw call;
+   * `api.auth.signInWithIdToken(provider, { idToken, … })` is the same call
+   * with a typed answer and a check that a token is there. Request DTO:
+   * SignInWithSocialIdTokenRequest.
+   *
+   * Hand-written for its scope, like `exchangeSocialSignInCode`: it sends no
+   * credentials (`'unauthenticated'`), not the generated `'optional'`.
+   */
+  signInWithSocialIdToken = (
+    request: Partial<CodeMashApi2.SignInWithSocialIdTokenRequest> = {} as Partial<CodeMashApi2.SignInWithSocialIdTokenRequest>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashApi2.SocialSignInTokenResponse> => {
+    return this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{Provider}/id-token',
+      method: 'POST',
+      request,
+      pathParams: ['Provider'],
+      scope: 'unauthenticated',
+      ...options,
+    });
+  };
+
+  /**
    * POST /{version}/membership/auth/{UserId}/link-identity/start — signed in, for
    * yourself only (`userId` is your own `usr_…` or `ct_…`). Answers the
    * provider's sign-in page: send the browser to `authorizeUrl`. The gateway
@@ -1177,7 +1201,7 @@ export class MembershipModule {
   startLinkIdentity = async (
     userId: string,
     provider: SocialProvider | string,
-    link: { mode?: string; returnUrl?: string; codeChallenge?: string } = {},
+    link: { returnUrl?: string; codeChallenge?: string } = {},
     options: RequestOverrideOptions = {},
   ): Promise<{ authorizeUrl: string }> => {
     const answer = await this.transport.send<CodeMashApi2.StartLinkIdentityResponse>({
@@ -1187,7 +1211,6 @@ export class MembershipModule {
       request: {
         userId,
         provider,
-        mode: link.mode,
         returnUrl: link.returnUrl,
         codeChallenge: link.codeChallenge,
       },

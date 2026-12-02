@@ -44,30 +44,30 @@ afterEach(() => {
 });
 
 describe('api.auth.beginSocialSignIn', () => {
-  it('answers the start URL with mode and the S256 challenge of the verifier it answers', async () => {
+  it('answers the start URL with the app link as returnUrl and the S256 challenge of the verifier it answers', async () => {
     const { norbix, mock } = client();
-    const start = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    const start = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
 
     expect(start.codeVerifier).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const challenge = await pkceChallenge(start.codeVerifier);
     expect(start.url).toBe(
-      'https://api.test/v3/membership/auth/social/google?projectId=pr_1&mode=ios' +
-        `&codeChallenge=${challenge}`,
+      'https://api.test/v3/membership/auth/social/google?projectId=pr_1' +
+        `&returnUrl=com.example.app%3A%2F%2Fauth%2Fcallback&codeChallenge=${challenge}`,
     );
     expect(Object.keys(start).sort()).toEqual(['codeVerifier', 'url']);
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('puts a non-PROD env in the query and never a returnUrl', async () => {
+  it('puts a non-PROD env in the query and never a mode', async () => {
     const { norbix } = client();
     const start = await norbix.api.auth.beginSocialSignIn('apple', {
-      mode: 'android',
+      returnUrl: appCallback,
       env: 'TEST',
     });
     const query = queryOf(start.url);
     expect(query.get('env')).toBe('TEST');
-    expect(query.get('mode')).toBe('android');
-    expect(query.has('returnUrl')).toBe(false);
+    expect(query.get('returnUrl')).toBe(appCallback);
+    expect(query.has('mode')).toBe(false);
   });
 
   it('starts on the project host, the same host as the API calls', async () => {
@@ -75,31 +75,32 @@ describe('api.auth.beginSocialSignIn', () => {
       baseUrl: undefined,
       projectId: 'pr_89W9MJvt0StwxsEvyohlJ',
     } as Partial<NorbixConfig>);
-    const start = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    const start = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
     expect(start.url).toMatch(
-      /^https:\/\/pr-[0-9a-f]{32}\.api\.[^/]+\/v3\/membership\/auth\/social\/google\?projectId=pr_89W9MJvt0StwxsEvyohlJ&mode=ios&codeChallenge=/,
+      /^https:\/\/pr-[0-9a-f]{32}\.api\.[^/]+\/v3\/membership\/auth\/social\/google\?projectId=pr_89W9MJvt0StwxsEvyohlJ&returnUrl=com\.example\.app%3A%2F%2Fauth%2Fcallback&codeChallenge=/,
     );
   });
 
   it('a new verifier every time', async () => {
     const { norbix } = client();
-    const a = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
-    const b = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    const a = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
+    const b = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
     expect(a.codeVerifier).not.toBe(b.codeVerifier);
   });
 
-  it('refuses a start without a mode', async () => {
-    const { norbix } = client();
+  it('refuses a start without a returnUrl (the app link)', async () => {
+    const { norbix, mock } = client();
     await expect(
-      norbix.api.auth.beginSocialSignIn('google', {} as { mode: string }),
-    ).rejects.toMatchObject({ code: 'NORBIX_NO_MODE' });
+      norbix.api.auth.beginSocialSignIn('google', {} as { returnUrl: string }),
+    ).rejects.toMatchObject({ code: 'NORBIX_NO_RETURN_URL' });
+    expect(mock.calls).toHaveLength(0);
   });
 
   it('touches no sessionStorage', async () => {
     const setItem = vi.fn();
     vi.stubGlobal('sessionStorage', { setItem, getItem: vi.fn(), removeItem: vi.fn() });
     const { norbix } = client();
-    await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
     expect(setItem).not.toHaveBeenCalled();
   });
 });
@@ -228,7 +229,7 @@ describe('api.auth.completeSocialSignInFromUrl', () => {
 
   it('begin then complete: the verifier begin made is the one the exchange sends', async () => {
     const { norbix, mock } = client({}, { body: tokenAnswer });
-    const start = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    const start = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
     await norbix.api.auth.completeSocialSignInFromUrl(
       `${appCallback}?code=one-time&provider=google`,
       { codeVerifier: start.codeVerifier },
@@ -281,7 +282,7 @@ describe('PKCE without Web Crypto subtle (React Native / Hermes)', () => {
       'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
     );
     const { norbix } = client();
-    const start = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
+    const start = await norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback });
     vi.unstubAllGlobals();
     expect(queryOf(start.url).get('codeChallenge')).toBe(await pkceChallenge(start.codeVerifier));
   });
@@ -290,7 +291,7 @@ describe('PKCE without Web Crypto subtle (React Native / Hermes)', () => {
     vi.stubGlobal('crypto', undefined);
     const { norbix } = client();
     await expect(
-      norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' }),
+      norbix.api.auth.beginSocialSignIn('google', { returnUrl: appCallback }),
     ).rejects.toMatchObject({ code: 'NORBIX_NO_WEB_CRYPTO' });
   });
 });

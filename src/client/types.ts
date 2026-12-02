@@ -355,14 +355,12 @@ export type SocialProvider =
 /** Options of `api.auth.socialSignInUrl(...)` and `redirectToSocialSignIn(...)`. */
 export interface SocialSignInUrlOptions {
   /**
-   * Name of the integration's OAuth mode (which app page to come back to, and
-   * which role a new user may get). Default: the only mode, else the first by name.
-   */
-  mode?: string;
-  /**
-   * App page to come back to, on success and on failure. Absolute https (http
-   * only on localhost), and its origin must be one of the project's allowed
-   * origins. Wins over the mode's pages.
+   * Page to come back to, on success (`?code=…&provider=…`) and on failure
+   * (`?error=…`). Absolute https (http only on localhost) with its origin in
+   * the project's allowed origins, or exactly one of the project's app return
+   * addresses (Membership → App return addresses, e.g. `myapp://auth/callback`).
+   * Not sent: the environment's Admin Portal `/oauth/callback`; with no portal
+   * either, the start is refused (CM-ERRORS-MEMBERSHIP-052).
    */
   returnUrl?: string;
   /** Project environment. Default: the client's `env`; PROD adds nothing to the URL. */
@@ -383,13 +381,15 @@ export interface SocialRedirectOptions extends Omit<SocialSignInUrlOptions, 'cod
 
 /**
  * Options of `api.auth.beginSocialSignIn(...)` (native apps: React Native,
- * Expo). `mode` names the integration's OAuth mode whose Callback URL is the
- * app's own address (`com.example.app://auth/callback`, or a universal / App
- * Link). Do not use `returnUrl` in an app: it must be https on an allowed origin.
+ * Expo): the browser way on a phone.
  */
 export interface BeginSocialSignInOptions {
-  /** The OAuth mode for this app (e.g. `ios`, `android`). */
-  mode: string;
+  /**
+   * The app link the sign-in comes back to (`com.example.app://auth/callback`,
+   * or a universal / App Link). It must be saved, exactly, in the project's
+   * Membership → App return addresses (`hub.membership.updateAppReturnUrls`).
+   */
+  returnUrl: string;
   /** Project environment. Default: the client's `env`; PROD adds nothing to the URL. */
   env?: string;
 }
@@ -407,10 +407,32 @@ export interface SocialSignInStart {
 
 /** Options of `api.membership.redirectToLinkIdentity(...)`. */
 export interface LinkRedirectOptions {
-  mode?: string;
+  /** Page to come back to; same rules as `SocialSignInUrlOptions.returnUrl`. */
   returnUrl?: string;
   /** Default true: make a verifier, keep it in sessionStorage and send its challenge. */
   pkce?: boolean;
+}
+
+/**
+ * What `api.auth.signInWithIdToken(...)` sends: the token the provider's own
+ * sign-in gave the app on the phone (Sign in with Apple, Google Sign-In,
+ * Facebook, Microsoft, Okta). Send `idToken`, or for Facebook on Android
+ * `accessToken`.
+ */
+export interface SignInWithIdTokenInput {
+  /** The provider's ID token (a JWT). */
+  idToken?: string;
+  /** Facebook on Android only: the Facebook access token, checked with Facebook instead of an ID token. */
+  accessToken?: string;
+  /**
+   * The random value from `createNonce()` (`rawNonce`). Required when the token
+   * carries a nonce. Apple gets `hashedNonce`; Google gets the raw value.
+   */
+  rawNonce?: string;
+  /** Apple only: the given name the app received on the user's first sign-in. */
+  givenName?: string;
+  /** Apple only: the family name the app received on the user's first sign-in. */
+  familyName?: string;
 }
 
 /**
