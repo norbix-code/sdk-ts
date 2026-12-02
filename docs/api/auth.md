@@ -162,8 +162,8 @@ async function signInWithGoogle() {
 ```
 
 - `beginSocialSignIn(provider, { mode, env? })` answers `{ url, codeVerifier }` and stores nothing. Keep the verifier in memory for this one sign-in, so another app that registered the same scheme cannot use an intercepted code.
-- `completeSocialSignInFromUrl(callbackUrl, { codeVerifier })` reads `code`, `provider`, `intent`, `error` from the app callback (or just its query) without `URL` / `URLSearchParams`, and answers like `completeSocialSignIn`: `signedIn`, `link` (finish with `api.membership.finishLinkIdentity`), `error` (the values above) or `none`.
-- PKCE needs `crypto.getRandomValues`. React Native has none by default: import a polyfill such as `react-native-get-random-values` once, before the SDK. SHA-256 needs no `crypto.subtle`: the SDK has its own.
+- `completeSocialSignInFromUrl(callbackUrl, { codeVerifier })` reads `code`, `provider`, `intent`, `error` from the app callback (or just its query) without `URL` / `URLSearchParams` (incomplete in some React Native versions), and answers like `completeSocialSignIn`: `signedIn`, `link` (finish with `api.membership.finishLinkIdentity`), `error` (the values above) or `none`.
+- PKCE needs `crypto.getRandomValues`. React Native may not have one (it depends on the version and engine): if `beginSocialSignIn` fails with `NORBIX_NO_WEB_CRYPTO`, import a polyfill such as `react-native-get-random-values` once, before the SDK. SHA-256 needs no `crypto.subtle`: the SDK has its own.
 - Without Expo, `react-native-inappbrowser-reborn`'s `InAppBrowser.openAuth(url, redirectUrl)` does the same as `openAuthSessionAsync`.
 - Native "Sign in with Apple" (`ASAuthorizationAppleIDProvider`) and the Google Sign-In / Credential Manager SDKs give an id_token; the gateway has no id-token exchange, so apps use the browser flow above.
 - Start errors come back as JSON in the browser session, not on the app callback: `CM-ERRORS-MEMBERSHIP-050` (no mode with that name), `-059` (bad challenge).

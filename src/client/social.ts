@@ -26,7 +26,7 @@ export function parseSocialReturn(url?: string | URL): SocialReturn {
 
 /**
  * The query of a URL, read by hand: `new URL(...)` / `URLSearchParams` are
- * incomplete in React Native, and an app-scheme callback
+ * incomplete in some React Native versions, and an app-scheme callback
  * (`com.example.app://auth/callback?code=…`) must read the same as an https
  * page. Accepts a full URL, a path with a query, or a bare query (`?a=b` or `a=b`).
  * The first value of a repeated name wins.
