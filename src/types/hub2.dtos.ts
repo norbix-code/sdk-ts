@@ -3684,6 +3684,7 @@ export module CodeMashHub2 {
 
   export class MembershipIntegrationDto extends IntegrationDto {
     public provider: MembershipProvider;
+    public callbackUrl?: string;
 
     public constructor(init?: Partial<MembershipIntegrationDto>) {
       super(init);

@@ -8,6 +8,7 @@ import {
 import { browserLocation, parseSocialReturn } from '../client/social.js'; // @hand-written
 import type { RequestOverrideOptions, Transport } from '../client/transport.js';
 import type {
+  BeginSocialSignInOptions,
   BrowserSignInResult,
   SignInCredentials,
   SignInResult,
@@ -16,6 +17,7 @@ import type {
   SocialReturn,
   SocialSignInCompletion,
   SocialSignInResult,
+  SocialSignInStart,
   SocialSignInUrlOptions,
 } from '../client/types.js'; // @hand-written
 import type { CodeMashApi2 } from '../types/api2.dtos.js';
@@ -151,7 +153,7 @@ export class AuthModule {
    * Not a call: the browser navigates there and the gateway answers with a
    * redirect to the provider. A navigation carries no headers, so the project id
    * and a non-PROD env travel in the query. The same URL is
-   * `{api}{startPath}` from the public config's `auth.socialSignIn`, plus your
+   * `startUrl` (`{api}{startPath}`) from the public config's `auth.socialSignIn`, plus your
    * `mode` / `returnUrl` / `codeChallenge`. With a `codeChallenge` (see
    * `createPkcePair`), the exchange needs the matching `codeVerifier`.
    */
@@ -278,6 +280,55 @@ export class AuthModule {
       ...options,
       codeVerifier: options.codeVerifier ?? kept,
     });
+    return { kind: 'signedIn', provider: answer.provider, result };
+  };
+
+  /**
+   * Native apps (React Native, Expo; no platform dependency): the start of a
+   * social sign-in with PKCE. Makes a verifier and answers the start URL (with
+   * `mode` and the S256 `codeChallenge`) and the verifier. Open `url` in the
+   * system browser auth session (e.g. `expo-web-browser`
+   * `openAuthSessionAsync(url, redirectUrl)`), keep `codeVerifier` in memory,
+   * and when the app's callback opens call `completeSocialSignInFromUrl`.
+   * Nothing is stored.
+   */
+  beginSocialSignIn = async (
+    provider: SocialProvider | string,
+    options: BeginSocialSignInOptions,
+  ): Promise<SocialSignInStart> => {
+    if (!options?.mode) {
+      throw new NorbixError({
+        message:
+          'beginSocialSignIn needs a mode: the OAuth mode whose Callback URL is the app address.',
+        status: 0,
+        code: 'NORBIX_NO_MODE',
+      });
+    }
+    const pair = await createPkcePair();
+    const url = this.socialSignInUrl(provider, {
+      mode: options.mode,
+      env: options.env,
+      codeChallenge: pair.codeChallenge,
+    });
+    return { url, codeVerifier: pair.codeVerifier };
+  };
+
+  /**
+   * Native apps: the other half of `beginSocialSignIn`. Reads the app callback
+   * the auth session ended on (`com.example.app://auth/callback?code=…&provider=…`,
+   * or just its query) and, for a sign-in code, exchanges it with
+   * `codeVerifier`. Answers like `completeSocialSignIn`: `signedIn` (call
+   * `norbix.setBearerToken(result.bearerToken)`), `link`, `error` (a reason
+   * such as `access_denied`, `email_in_use`, `state_mismatch`) or `none`.
+   * Touches no browser storage.
+   */
+  completeSocialSignInFromUrl = async (
+    callbackUrl: string,
+    options: RequestOverrideOptions & { codeVerifier: string },
+  ): Promise<SocialSignInCompletion> => {
+    const answer = parseSocialReturn(callbackUrl);
+    if (answer.kind !== 'signIn') return answer;
+    const result = await this.exchangeSocialCode(answer.provider, answer.code, options);
     return { kind: 'signedIn', provider: answer.provider, result };
   };
   // @hand-written:end

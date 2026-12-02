@@ -22,6 +22,7 @@ export {
 } from './client/projectHost.js';
 export type { PkcePair } from './client/pkce.js';
 export type {
+  BeginSocialSignInOptions,
   BrowserSignInResult,
   LinkIdentityCompletion,
   LinkRedirectOptions,
@@ -36,6 +37,7 @@ export type {
   SocialReturn,
   SocialSignInCompletion,
   SocialSignInResult,
+  SocialSignInStart,
   SocialSignInUrlOptions,
 } from './client/types.js';
 export { loadEnvConfig } from './client/env.js';
