@@ -1360,10 +1360,10 @@ const done = await norbix.api.membership.completeLinkIdentity('usr_1');
 // { kind: 'linked', provider } | { kind: 'signIn', … } | { kind: 'error', error } | { kind: 'none' }
 ```
 
-- `redirectToLinkIdentity(userId, provider, { mode?, returnUrl?, pkce? })` makes a verifier, keeps it in `sessionStorage` under `norbix:pkce:link:<provider>`, starts the link with its challenge and sends the browser to `authorizeUrl`. `completeLinkIdentity(userId, url?)` finishes with the kept verifier and forgets it.
-- By hand: `startLinkIdentity(userId, provider, { mode?, returnUrl?, codeChallenge? })` → `{ authorizeUrl }`, then `finishLinkIdentity(userId, code, { codeVerifier? })`. A finish without the verifier of a challenged start, or with one for an unchallenged start, is `CM-ERRORS-MEMBERSHIP-058` and the code is used up; a bad challenge is `-059`.
+- `redirectToLinkIdentity(userId, provider, { returnUrl?, pkce? })` makes a verifier, keeps it in `sessionStorage` under `norbix:pkce:link:<provider>`, starts the link with its challenge and sends the browser to `authorizeUrl`. `completeLinkIdentity(userId, url?)` finishes with the kept verifier and forgets it.
+- By hand: `startLinkIdentity(userId, provider, { returnUrl?, codeChallenge? })` → `{ authorizeUrl }`, then `finishLinkIdentity(userId, code, { codeVerifier? })`. A finish without the verifier of a challenged start, or with one for an unchallenged start, is `CM-ERRORS-MEMBERSHIP-058` and the code is used up; a bad challenge is `-059`.
 
-- `startLinkIdentity(userId, provider, { mode?, returnUrl? })` answers `{ authorizeUrl }`; send the browser there.
+- `startLinkIdentity(userId, provider, { returnUrl? })` answers `{ authorizeUrl }`; send the browser there.
 - `finishLinkIdentity(userId, code)` must be called by the same signed-in user who started, within 2 minutes; the code works once.
 - An account that already belongs to another user is refused with `CM-ERRORS-MEMBERSHIP-055` (409) and is never moved. A `userId` that is not yours, or a code someone else started, is `CM-ERRORS-MEMBERSHIP-056` (403).
 - `linkIdentity` above is the same finishing call with the raw request.

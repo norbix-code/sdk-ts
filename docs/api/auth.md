@@ -71,16 +71,18 @@ await user.api.auth.signOut();
 
 Sign a project user in with Google, Apple, Microsoft, GitHub, Facebook, X or Okta. The browser goes to the gateway, the gateway to the provider, and back to your page with a **one-time code** (never a token). Your page trades the code for the same JWT a project password sign-in gives.
 
-| Method                        | Verb   | Path                                                                |
-| ----------------------------- | ------ | ------------------------------------------------------------------- |
-| `socialSignInUrl`             | `GET`  | `/{version}/membership/auth/social/{provider}` (a URL, not a call)  |
-| `exchangeSocialCode`          | `POST` | `/{version}/membership/auth/social/{provider}/exchange`             |
-| `redirectToSocialSignIn`      | —      | browser: navigates to `socialSignInUrl`, with PKCE by default       |
-| `readSocialReturn`            | —      | reads `code` / `provider` / `intent` / `error` from the page URL    |
-| `completeSocialSignIn`        | —      | `readSocialReturn` + `exchangeSocialCode` with the kept verifier    |
-| `createPkcePair`              | —      | package root: `{ codeVerifier, codeChallenge }` (S256)              |
-| `beginSocialSignIn`           | —      | native apps: `{ url, codeVerifier }` (start URL with `mode` + PKCE) |
-| `completeSocialSignInFromUrl` | —      | native apps: reads the app callback URL and exchanges the code      |
+| Method                        | Verb   | Path                                                                             |
+| ----------------------------- | ------ | -------------------------------------------------------------------------------- |
+| `socialSignInUrl`             | `GET`  | `/{version}/membership/auth/social/{provider}` (a URL, not a call)               |
+| `exchangeSocialCode`          | `POST` | `/{version}/membership/auth/social/{provider}/exchange`                          |
+| `redirectToSocialSignIn`      | —      | browser: navigates to `socialSignInUrl`, with PKCE by default                    |
+| `readSocialReturn`            | —      | reads `code` / `provider` / `intent` / `error` from the page URL                 |
+| `completeSocialSignIn`        | —      | `readSocialReturn` + `exchangeSocialCode` with the kept verifier                 |
+| `createPkcePair`              | —      | package root: `{ codeVerifier, codeChallenge }` (S256)                           |
+| `beginSocialSignIn`           | —      | native apps: `{ url, codeVerifier }` (start URL with `returnUrl` + PKCE)         |
+| `completeSocialSignInFromUrl` | —      | native apps: reads the app callback URL and exchanges the code                   |
+| `signInWithIdToken`           | `POST` | `/{version}/membership/auth/social/{provider}/id-token` (native sign-in)         |
+| `createNonce`                 | —      | package root and `api.auth`: `{ rawNonce, hashedNonce }` for `signInWithIdToken` |
 
 ```ts
 const norbix = new Norbix({ projectId, baseUrl: { api: apiUrl } });
@@ -108,7 +110,7 @@ else if (done.kind === 'link') {
 **Web without JavaScript on the button.** The start is a plain link; only the return page needs code (one POST, the exchange):
 
 ```html
-<!-- startUrl comes from auth.socialSignIn[] (or socialSignInUrl); returnUrl must be https on an allowed origin -->
+<!-- startUrl comes from auth.socialSignIn[] (or socialSignInUrl); returnUrl must be https on an allowed origin (or an app return address) -->
 <a
   href="https://pr-<32 hex>.api.norbix.ai/v3/membership/auth/social/google?projectId=pr_…&returnUrl=https%3A%2F%2Fapp.example.com%2Foauth%2Fcallback"
 >
@@ -119,10 +121,10 @@ else if (done.kind === 'link') {
 A plain link has no PKCE (no verifier to keep); the code is still bound to the browser by the gateway's short `HttpOnly` cookie and works once, for 2 minutes. On the return page `completeSocialSignIn()` (or `exchangeSocialCode(provider, code)` without a verifier) finishes it. `redirectToSocialSignIn` is the same start with PKCE added.
 
 - **PKCE (S256) binds the one-time code to the browser or app that started.** `redirectToSocialSignIn` makes a verifier (32 random bytes, base64url), keeps it in `sessionStorage` under `norbix:pkce:signIn:<provider>`, and sends only its challenge. `completeSocialSignIn` sends the verifier with the exchange and forgets it, also when the exchange fails (the code is used up either way). `pkce: false` starts without a challenge. Without a usable `sessionStorage` the start goes without one. Building the URL yourself: `const { codeVerifier, codeChallenge } = await createPkcePair()`, then `socialSignInUrl(provider, { codeChallenge })` and `exchangeSocialCode(provider, code, { codeVerifier })`. A secure random source is needed (`crypto.getRandomValues`: any browser, Node 20+, or a React Native polyfill); SHA-256 uses Web Crypto when it is there and a built-in implementation otherwise.
-- `socialSignInUrl(provider, { mode?, returnUrl?, env?, codeChallenge? })` builds `{api}/{version}/membership/auth/social/{provider}?projectId=…`. A navigation sends no headers, so the project id and a non-PROD env go in the query. It is `{api}{startPath}` from `auth.socialSignIn`, plus your options.
+- `socialSignInUrl(provider, { returnUrl?, env?, codeChallenge? })` builds `{api}/{version}/membership/auth/social/{provider}?projectId=…`. A navigation sends no headers, so the project id and a non-PROD env go in the query. It is `{api}{startPath}` from `auth.socialSignIn`, plus your options.
 - **The start runs on the project's own API host.** `auth.socialSignIn[].startUrl` is the absolute start on that host; `startPath` is still there. `socialSignInUrl` builds the same link on the project host (the host your API calls go to). On the shared host (`api.norbix.ai`) a project processed in another region is refused with `CM-ERRORS-PROJECTS-040` before the start runs; for a project in the shared host's region the gateway sends the start once (302) to the project host.
-- **The redirect URI to register at the provider** (Google, Apple, …) is `auth.socialSignIn[].callbackUrl` (not the OAuth mode's `callbackUrl` page in the `returnUrl` bullet below, which is where your users land), or the integration's `callbackUrl` (`GET /{version}/membership/integrations/{id}`, for the environment asked for). It is on the project host and names the environment: `https://pr-<32 hex>.api.<domain>/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>`. Register one URI per environment that signs users in (users land in that environment). An environment without its own copy of the integration uses the PROD copy, so the PROD OAuth client must list that environment's URI too. For Apple, also add the project host under the Services ID's "Domains and Subdomains".
-- `returnUrl` must be absolute https (http only on localhost) and its origin must be one of the project's allowed origins, or the project's own hosted Admin Portal; it wins over the mode's pages. A refused `returnUrl` sends the browser to the mode's failure page with `error=return_url_not_allowed` (JSON `CM-ERRORS-MEMBERSHIP-052` when the mode has none). Without it, the mode's `callbackUrl` / `failureRedirectUrl` are used. `mode` picks the integration's OAuth mode (default: the only mode, else the first by name).
+- **The redirect URI to register at the provider** (Google, Apple, …) is the integration's `callbackUrl` (`GET /{version}/membership/integrations/{id}`, for the environment asked for), also in `auth.socialSignIn[].callbackUrl`. When the environment has an **Admin Portal** address saved, it is on your portal, so the provider shows your own domain: `https://<your portal>/auth/social/<provider>/callback`. The portal sends the browser on to Norbix (a 307 redirect, which keeps Apple's form POST). Register your Admin Portal callback at the provider, and add the portal's domain to the provider's authorized domains (Google) or "Domains and Subdomains" (Apple Services ID). With no portal address saved, it is the project host: `https://pr-<32 hex>.api.<domain>/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>`. Register one URI per environment that signs users in (users land in that environment). An environment without its own copy of the integration uses the PROD copy, so the PROD OAuth client must list that environment's URI too.
+- `returnUrl` is where the user lands: `?code=…&provider=…` on success, `?error=…` on failure. It must be absolute https (http only on localhost) with its origin in the project's allowed origins, **or** exactly one of the project's **app return addresses** (Membership → App return addresses, e.g. `myapp://auth/callback`; set them with `hub.membership.updateAppReturnUrls`). Without a `returnUrl`, the user lands on the environment's Admin Portal `/oauth/callback`; with no portal either, the start is refused with `CM-ERRORS-MEMBERSHIP-052`. A refused `returnUrl` sends the browser to the portal's `/oauth/callback` with `error=return_url_not_allowed` (JSON 052 without a portal). There are no OAuth modes any more: a new user gets the roles from the Membership sign-up settings, like a password sign-up, and the provider name (`google`, `apple`, `facebook`, …) as a tag.
 - `exchangeSocialCode(provider, code, { codeVerifier? })` answers `{ bearerToken, userId, displayName, expiresAt, credentialVersion }`. The code lasts 2 minutes and works once (`CM-ERRORS-MEMBERSHIP-051` after that). The JWT lives like a remembered sign-in (sliding 30 days, never past 90 days; the SDK swaps in renewed tokens, see README "Sessions"); there is no refresh token and no cookie session, and the SDK does not store it: call `norbix.setBearerToken(bearerToken)`. It has no `passwordChangeRequired`.
 - The sign-in must finish in the browser that started it (a short `HttpOnly` cookie); another browser gets `error=state_mismatch`. On iOS / Android open the start URL in the system browser auth session, not an embedded web view (see [React Native and Expo](#social-sign-in-in-react-native-and-expo)).
 - `error` values on the return page: `access_denied` (or another provider error), `email_in_use` (sign in the usual way, then link this provider), `invite_only`, `user_blocked`, `state_mismatch`, `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
@@ -137,10 +139,126 @@ A plain link has no PKCE (no verifier to keep); the code is still bound to the b
 
 #### Social sign-in in React Native and Expo
 
-A link alone is not enough in an app: open the start URL in the **system browser auth session** (never an embedded WebView: Google refuses those, and the gateway's cookie must stay in one browser), and finish with PKCE. The SDK pair has no platform dependency; the browser session comes from your app.
+There are two ways on a phone. **The native way is better**: the user signs in with the phone's own Apple, Google or Facebook screen, and the app sends the token it gets to Norbix with `signInWithIdToken`. **The browser way** (below) works for every provider, also GitHub and X.
 
-1. **A mode for the app.** In Cloud, give the Membership integration an OAuth mode per app (e.g. `ios`, `android`) whose **Callback URL** is the app's address: `com.example.app://auth/callback` (the app scheme), or a universal link / App Link (https). Use `mode`, not `returnUrl`: `returnUrl` must be https on an allowed origin, so an app scheme is refused.
-2. **The redirect URI at the provider** is the same as on the web: `auth.socialSignIn[].callbackUrl` / the integration's `callbackUrl`, `https://pr-<32 hex>.api.<domain>/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>`. The app scheme is NOT registered at Google / Apple; only the gateway sends the browser there.
+##### The native way: `signInWithIdToken`
+
+The app signs in with the provider's own library and sends Norbix the token. Norbix checks the token's signature with the provider's published keys, its issuer, its audience (your app), its expiry and its nonce, and answers the same JWT as the browser way.
+
+```ts
+const result = await norbix.api.auth.signInWithIdToken(provider, {
+  idToken, // the provider's ID token (a JWT)
+  accessToken, // Facebook on Android only, instead of idToken
+  rawNonce, // from createNonce(), when the token carries a nonce
+  givenName, // Apple only, first sign-in only
+  familyName, // Apple only, first sign-in only
+});
+norbix.setBearerToken(result.bearerToken);
+```
+
+- Providers: `google`, `apple`, `microsoft`, `okta`, `facebook`. GitHub and X have no ID token: use the browser way.
+- `createNonce()` answers `{ rawNonce, hashedNonce }`: a random value and its SHA-256 in hex. Give the provider the value it asks for (see each provider), and send `rawNonce` to Norbix. Norbix accepts the token's nonce as the raw value or as its SHA-256 hex. Send `rawNonce` only when the provider got a nonce: a `rawNonce` with a token that carries none is refused. A token with a nonce works only once.
+- Errors: `CM-ERRORS-MEMBERSHIP-063` (the token was refused; `context.Reason` says why, e.g. a wrong audience or an expired token), `-049` (the provider is not offered in this project), `-054` (refused: `email_in_use`, `invite_only`, …).
+
+**Sign in with Apple** (`expo-apple-authentication`, iOS):
+
+```ts
+import * as AppleAuthentication from 'expo-apple-authentication';
+import { createNonce } from '@norbix.ai/ts';
+
+async function signInWithApple() {
+  const { rawNonce, hashedNonce } = createNonce();
+  const credential = await AppleAuthentication.signInAsync({
+    requestedScopes: [
+      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      AppleAuthentication.AppleAuthenticationScope.EMAIL,
+    ],
+    nonce: hashedNonce, // Apple gets the hashed nonce
+  });
+  const result = await norbix.api.auth.signInWithIdToken('apple', {
+    idToken: credential.identityToken!,
+    rawNonce, // Norbix gets the raw nonce
+    givenName: credential.fullName?.givenName ?? undefined,
+    familyName: credential.fullName?.familyName ?? undefined,
+  });
+  norbix.setBearerToken(result.bearerToken);
+}
+```
+
+- The token's audience is your app's bundle id: put it in the Apple integration's **App Bundle Id**.
+- Apple sends the name only on the user's first sign-in, and only to the app. Send it then; Norbix keeps it.
+
+**Google** (`@react-native-google-signin/google-signin`, iOS and Android):
+
+```ts
+import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
+
+GoogleSignin.configure({
+  webClientId: '<the Google integration client id>.apps.googleusercontent.com',
+  iosClientId: '<your iOS client id>.apps.googleusercontent.com',
+});
+
+async function signInWithGoogle() {
+  await GoogleSignin.hasPlayServices();
+  const answer = await GoogleSignin.signIn();
+  if (!isSuccessResponse(answer) || !answer.data.idToken) return; // the user cancelled
+  const result = await norbix.api.auth.signInWithIdToken('google', {
+    idToken: answer.data.idToken,
+  });
+  norbix.setBearerToken(result.bearerToken);
+}
+```
+
+- `webClientId` is the **client id of the Google integration** in Norbix (the web OAuth client). Google then writes it as the token's audience.
+- Put your iOS and Android OAuth client ids in the Google integration's **native client ids** (`nativeClientIds` on save; Cloud: "iOS client id" / "Android client id"). Norbix accepts a token for any of these ids.
+- If your sign-in library lets you pass a nonce, give Google the **raw** nonce and send the same `rawNonce` to Norbix. Without a nonce, leave `rawNonce` out.
+
+**Facebook** (`react-native-fbsdk-next`):
+
+```ts
+import { Platform } from 'react-native';
+import { AccessToken, AuthenticationToken, LoginManager } from 'react-native-fbsdk-next';
+import { createNonce } from '@norbix.ai/ts';
+
+async function signInWithFacebook() {
+  if (Platform.OS === 'ios') {
+    // iOS: Limited Login gives an ID token (a JWT)
+    const { rawNonce } = createNonce();
+    const login = await LoginManager.logInWithPermissions(
+      ['public_profile', 'email'],
+      'limited',
+      rawNonce,
+    );
+    if (login.isCancelled) return;
+    const token = await AuthenticationToken.getAuthenticationTokenIOS();
+    const result = await norbix.api.auth.signInWithIdToken('facebook', {
+      idToken: token!.authenticationToken,
+      rawNonce,
+    });
+    norbix.setBearerToken(result.bearerToken);
+  } else {
+    // Android: a classic access token, which Norbix checks with Facebook
+    const login = await LoginManager.logInWithPermissions(['public_profile', 'email']);
+    if (login.isCancelled) return;
+    const token = await AccessToken.getCurrentAccessToken();
+    const result = await norbix.api.auth.signInWithIdToken('facebook', {
+      accessToken: token!.accessToken,
+    });
+    norbix.setBearerToken(result.bearerToken);
+  }
+}
+```
+
+- Facebook gets the **raw** nonce on iOS. The token's audience (iOS) and the token's app (Android) must be the Meta integration's **App Id**.
+
+`createNonce()` needs `crypto.getRandomValues`. If it fails with `NORBIX_NO_WEB_CRYPTO`, import a polyfill such as `react-native-get-random-values` once, before the SDK. SHA-256 needs no `crypto.subtle`: the SDK has its own.
+
+##### The browser way: `beginSocialSignIn`
+
+Open the start URL in the **system browser auth session** (never an embedded WebView: Google refuses those, and the gateway's cookie must stay in one browser), and finish with PKCE. The SDK pair has no platform dependency; the browser session comes from your app.
+
+1. **An app return address.** Save the app's address in the project's **Membership → App return addresses** (Cloud, or `hub.membership.updateAppReturnUrls({ urls: [...] })`): `com.example.app://auth/callback` (the app scheme), or a universal link / App Link (https). It must match exactly.
+2. **The redirect URI at the provider** is the same as on the web (the integration's `callbackUrl`, see above). The app address is NOT registered at Google / Apple; only the gateway sends the browser there.
 3. **The code** (`expo-web-browser`):
 
 ```ts
@@ -148,12 +266,12 @@ import * as WebBrowser from 'expo-web-browser';
 import { Norbix } from '@norbix.ai/ts';
 
 const norbix = new Norbix({ projectId: 'pr_…' });
-const redirectUrl = 'com.example.app://auth/callback'; // the mode's Callback URL (Expo: makeRedirectUri)
+const returnUrl = 'com.example.app://auth/callback'; // saved in App return addresses (Expo: makeRedirectUri)
 
-async function signInWithGoogle() {
-  // url = the start on the project host, with mode and the PKCE challenge
-  const { url, codeVerifier } = await norbix.api.auth.beginSocialSignIn('google', { mode: 'ios' });
-  const session = await WebBrowser.openAuthSessionAsync(url, redirectUrl);
+async function signInWithGitHub() {
+  // url = the start on the project host, with returnUrl and the PKCE challenge
+  const { url, codeVerifier } = await norbix.api.auth.beginSocialSignIn('github', { returnUrl });
+  const session = await WebBrowser.openAuthSessionAsync(url, returnUrl);
   if (session.type !== 'success') return; // the user closed the browser
   const done = await norbix.api.auth.completeSocialSignInFromUrl(session.url, { codeVerifier });
   if (done.kind === 'signedIn') norbix.setBearerToken(done.result.bearerToken);
@@ -161,12 +279,12 @@ async function signInWithGoogle() {
 }
 ```
 
-- `beginSocialSignIn(provider, { mode, env? })` answers `{ url, codeVerifier }` and stores nothing. Keep the verifier in memory for this one sign-in, so another app that registered the same scheme cannot use an intercepted code.
+- `beginSocialSignIn(provider, { returnUrl, env? })` answers `{ url, codeVerifier }` and stores nothing. `returnUrl` is required (`NORBIX_NO_RETURN_URL` without it). Keep the verifier in memory for this one sign-in, so another app that registered the same scheme cannot use an intercepted code.
 - `completeSocialSignInFromUrl(callbackUrl, { codeVerifier })` reads `code`, `provider`, `intent`, `error` from the app callback (or just its query) without `URL` / `URLSearchParams` (incomplete in some React Native versions), and answers like `completeSocialSignIn`: `signedIn`, `link` (finish with `api.membership.finishLinkIdentity`), `error` (the values above) or `none`.
-- PKCE needs `crypto.getRandomValues`. React Native may not have one (it depends on the version and engine): if `beginSocialSignIn` fails with `NORBIX_NO_WEB_CRYPTO`, import a polyfill such as `react-native-get-random-values` once, before the SDK. SHA-256 needs no `crypto.subtle`: the SDK has its own.
-- Without Expo, `react-native-inappbrowser-reborn`'s `InAppBrowser.openAuth(url, redirectUrl)` does the same as `openAuthSessionAsync`.
-- Native "Sign in with Apple" (`ASAuthorizationAppleIDProvider`) and the Google Sign-In / Credential Manager SDKs give an id_token; the gateway has no id-token exchange, so apps use the browser flow above.
-- Start errors come back as JSON in the browser session, not on the app callback: `CM-ERRORS-MEMBERSHIP-050` (no mode with that name), `-059` (bad challenge).
-- These native flows are covered by unit tests only; they have not been run on a device or simulator yet.
+- PKCE needs `crypto.getRandomValues`, like `createNonce` above.
+- Without Expo, `react-native-inappbrowser-reborn`'s `InAppBrowser.openAuth(url, returnUrl)` does the same as `openAuthSessionAsync`.
+- Start errors come back as JSON in the browser session, not on the app callback: `CM-ERRORS-MEMBERSHIP-052` (the `returnUrl` is not allowed and there is no portal), `-059` (bad challenge).
+
+These native flows (both ways) are covered by unit tests only; they have not been run on a device or simulator yet. The library calls above follow each library's own documentation; check them against the version you install.
 
 <!-- @hand-written:end -->

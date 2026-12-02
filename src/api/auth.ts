@@ -335,7 +335,7 @@ export class AuthModule {
    * Send `idToken`, or for Facebook on Android `accessToken`. `rawNonce`: from
    * `createNonce()`, required when the token carries a nonce. GitHub and X
    * have no ID token: use the browser way (`beginSocialSignIn`). Errors:
-   * CM-ERRORS-MEMBERSHIP-063 (token refused, `meta.Reason`), -049 (provider
+   * CM-ERRORS-MEMBERSHIP-063 (token refused, `context.Reason`), -049 (provider
    * not offered), -054 (refused: `email_in_use`, `invite_only`, …).
    */
   signInWithIdToken = async (
