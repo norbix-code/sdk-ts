@@ -247,9 +247,8 @@ export interface ResolvedNorbixConfig {
   baseUrl: { api: string; hub: string };
   /**
    * The API address without a project's host label (`https://api.norbix.ai`,
-   * or the install's address on its own domain). Links a browser navigates
-   * to (social sign-in) are built on it, because the gateway's callback comes
-   * back to the shared host.
+   * or the install's address on its own domain). Not used for the social
+   * sign-in link any more: since sup_5mQE that runs on the project's host.
    */
   sharedApiBaseUrl?: string;
   apiVersion: string;

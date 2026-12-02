@@ -114,12 +114,12 @@ describe('project host — default base URL', () => {
     expect(norbix.getConfig().baseUrl.api).toBe(VIRGINIA_HOST.slice(0, -1));
   });
 
-  it('the social sign-in link stays on the shared host (the callback comes back there)', () => {
+  it("the social sign-in link is on the project's own host (sup_5mQE: start and callback run there)", () => {
     const norbix = new Norbix({ projectId: VIRGINIA, apiKey: 'k', fetch: createMockFetch().fetch });
 
     const url = norbix.api.auth.socialSignInUrl('google');
 
-    expect(url.startsWith('https://api.norbix.ai/v3/membership/auth/social/google?')).toBe(true);
+    expect(url.startsWith(`${VIRGINIA_HOST}v3/membership/auth/social/google?`)).toBe(true);
     expect(url).toContain(`projectId=${VIRGINIA}`);
   });
 });
@@ -159,16 +159,14 @@ describe('project host — with a region', () => {
     expect(mock.lastCall?.url.startsWith('https://hub.norbix.ai/')).toBe(true);
   });
 
-  it('the social sign-in link uses the regional shared host', () => {
+  it("the social sign-in link uses the project's own host, which follows its region", () => {
     const norbix = new Norbix({
       projectId: GERMANY,
       apiKey: 'k',
       region: 'nb-eu-germany',
       fetch: createMockFetch().fetch,
     });
-    expect(
-      norbix.api.auth.socialSignInUrl('google').startsWith('https://nb-eu-germany.api.norbix.ai/'),
-    ).toBe(true);
+    expect(norbix.api.auth.socialSignInUrl('google').startsWith(GERMANY_HOST)).toBe(true);
   });
 });
 
@@ -213,11 +211,7 @@ describe('project host — another address is used as given', () => {
     });
     await regional.api.database.find({ collectionName: 'orders' });
     expect(mock.lastCall?.url.startsWith(GERMANY_HOST)).toBe(true);
-    expect(
-      regional.api.auth
-        .socialSignInUrl('google')
-        .startsWith('https://nb-eu-germany.api.norbix.ai/'),
-    ).toBe(true);
+    expect(regional.api.auth.socialSignInUrl('google').startsWith(GERMANY_HOST)).toBe(true);
   });
 
   it('a custom API URL with the default Hub URL: only the Hub follows the region', async () => {
@@ -267,7 +261,9 @@ describe('project host — an install on its own domain', () => {
     expect(mock.lastCall?.headers.get('norbix-project-id')).toBe(GERMANY);
 
     expect(
-      norbix.api.auth.socialSignInUrl('google').startsWith('https://api.customer.com/v3/'),
+      norbix.api.auth
+        .socialSignInUrl('google')
+        .startsWith('https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/v3/'),
     ).toBe(true);
     await norbix.hub.regions.list();
     expect(mock.lastCall?.url.startsWith('https://hub.customer.com/')).toBe(true);
@@ -318,9 +314,11 @@ describe('project host — an install on its own domain', () => {
         'https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/',
       ),
     ).toBe(true);
-    expect(norbix.api.auth.socialSignInUrl('google').startsWith('https://api.customer.com/')).toBe(
-      true,
-    );
+    expect(
+      norbix.api.auth
+        .socialSignInUrl('google')
+        .startsWith('https://pr-184336d00e2141c3be5138e8dcf52e81.api.customer.com/'),
+    ).toBe(true);
   });
 
   it('a plain own-domain address, staging and localhost are used as given', async () => {
