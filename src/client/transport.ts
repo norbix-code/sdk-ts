@@ -155,13 +155,12 @@ export class Transport {
       if (value !== undefined) request[key] = value;
     }
     return buildUrlAndBody({
-      // The shared API host, not the project's own: the gateway's social
-      // sign-in callback comes back to the shared host, and the nonce cookie
-      // set by this link belongs to the host that answered it.
-      baseUrl:
-        opts.target === 'api'
-          ? (this.cfg.sharedApiBaseUrl ?? this.cfg.baseUrl.api)
-          : this.cfg.baseUrl.hub,
+      // The project's own API host (support case sup_5mQE): the gateway runs
+      // the social sign-in start AND its callback there, so the nonce cookie
+      // this link sets comes back with the callback, and the host follows the
+      // project's region. On the shared host a project processed in another
+      // region is refused (CM-ERRORS-PROJECTS-040) before the start can run.
+      baseUrl: opts.target === 'api' ? this.cfg.baseUrl.api : this.cfg.baseUrl.hub,
       path: opts.path,
       method: 'GET',
       version: opts.target === 'api' ? this.cfg.apiVersion : this.cfg.hubVersion,
