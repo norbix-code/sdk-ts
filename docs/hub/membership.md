@@ -48,6 +48,7 @@ Accessed as `norbix.hub.membership` on the [`Norbix`](../../README.md#authentica
 | [`updatePasswordComplexity`](#updatepasswordcomplexity)               | `PUT`    | `/{version}/membership/authorization/password-complexity`             | `project` |
 | [`getAuthenticationSettings`](#getauthenticationsettings)             | `GET`    | `/{version}/membership/authentication`                                | `project` |
 | [`updateAuthenticationSettings`](#updateauthenticationsettings)       | `PUT`    | `/{version}/membership/authentication`                                | `project` |
+| [`updateAppReturnUrls`](#updateappreturnurls)                         | `PUT`    | `/{version}/membership/authentication/app-return-urls`                | `project` |
 | [`getUserAiPlan`](#getuseraiplan)                                     | `GET`    | `/{version}/membership/users/{userId}/ai-plan`                        | `project` |
 | [`createContact`](#createcontact)                                     | `POST`   | `/{version}/membership/users`                                         | `project` |
 | [`deleteContact`](#deletecontact)                                     | `DELETE` | `/{version}/membership/users/{contactId}`                             | `project` |
@@ -925,6 +926,28 @@ const norbix = new Norbix();
 
 const result = await norbix.hub.membership.updateAuthenticationSettings({
   // See CodeMash type for the full request shape.
+});
+// → typed as CodeMashHub2.EmptyResponse
+```
+
+[↑ Top](#endpoints)
+
+### updateAppReturnUrls
+
+`PUT` `/{version}/membership/authentication/app-return-urls`
+
+Replaces the app return addresses a social sign-in may come back to.
+
+**Request DTO**: `CodeMashHub2.UpdateAppReturnUrls`
+**Response**: `CodeMashHub2.EmptyResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.hub.membership.updateAppReturnUrls({
+  urls: ['myapp://auth/callback'],
 });
 // → typed as CodeMashHub2.EmptyResponse
 ```

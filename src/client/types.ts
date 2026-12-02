@@ -426,7 +426,8 @@ export interface SignInWithIdTokenInput {
   accessToken?: string;
   /**
    * The random value from `createNonce()` (`rawNonce`). Required when the token
-   * carries a nonce. Apple gets `hashedNonce`; Google gets the raw value.
+   * carries a nonce, refused when it carries none. The token may carry it raw
+   * or as its SHA-256 hex (Apple gets `hashedNonce`).
    */
   rawNonce?: string;
   /** Apple only: the given name the app received on the user's first sign-in. */
