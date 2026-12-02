@@ -383,7 +383,7 @@ An install on its own domain gives its template in `GET /v3/echo` → `apiUrlTem
 What does not change:
 
 - Hub calls stay on `https://hub.norbix.ai` (or the regional Hub host, or your own Hub URL).
-- The social sign-in link (`api.auth.socialSignInUrl`) stays on the shared API host, because the provider's callback comes back there.
+- The social sign-in link (`api.auth.socialSignInUrl`) stays on the shared API host. The gateway sends that start once (302) to the project's own host, where the provider's callback comes back (see [docs/api/auth.md](docs/api/auth.md#social-sign-in)).
 - A project id that is not a Norbix id (`pr_…`) keeps the shared host.
 
 `setScope({ projectId })` moves the calls to the new project's host. If your network allows outgoing calls by host name, allow `*.api.norbix.ai`.
