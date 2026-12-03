@@ -811,6 +811,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "GetAccountCurrentMonthCosts": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "GetAccountPasswordPolicy": {
     "requiresAuth": false,
     "returnsBytes": false
@@ -1340,6 +1344,10 @@
     "returnsBytes": false
   },
   "GetMyAccountUserProfile": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "GetMyEmailPreferences": {
     "requiresAuth": true,
     "returnsBytes": false
   },
@@ -2440,6 +2448,10 @@
     "returnsBytes": false
   },
   "UpdateMyAccountUserPhone": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "UpdateMyEmailPreferencesRequest": {
     "requiresAuth": true,
     "returnsBytes": false
   },

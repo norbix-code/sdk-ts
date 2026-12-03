@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-11-30 13:02:00
+Date: 2026-12-03 10:15:12
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -6393,7 +6393,7 @@ export module CodeMashApi2 {
   }
 
   /** @description Membership */
-  // @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}", "GET POST")
+  // @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")
   // @Api(Description="Membership")
   // @DataContract
   export class SocialSignInCallbackRequest

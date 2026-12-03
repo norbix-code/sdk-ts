@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-11-30 13:02:01
+Date: 2026-12-03 10:15:17
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -3069,6 +3069,25 @@ export module CodeMashHub2 {
     }
   }
 
+  // @DataContract
+  export class IntegrationTestResultItemDto {
+    // @DataMember
+    public operation: string;
+
+    // @DataMember
+    public result: string;
+
+    // @DataMember
+    public errors?: IReadOnlyList<string>;
+
+    // @DataMember
+    public detail?: string;
+
+    public constructor(init?: Partial<IntegrationTestResultItemDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class IntegrationDto implements IHasViewId {
     public viewId: string;
     public integrationName: string;
@@ -3077,6 +3096,7 @@ export module CodeMashHub2 {
     public lastIntegrationTestAtUtc?: string;
     public lastIntegrationTestSucceeded?: boolean;
     public lastIntegrationTestErrors: IReadOnlyList<string>;
+    public lastIntegrationTestSteps?: IntegrationTestResultItemDto[];
     public humanDeliveryConfirmedAtUtc?: string;
     public requiresHumanDeliveryConfirmation: boolean;
 
@@ -7564,6 +7584,8 @@ export module CodeMashHub2 {
     public provider: string;
     public displayName: string;
     public startPath: string;
+    public startUrl?: string;
+    public callbackUrl?: string;
 
     public constructor(init?: Partial<PublicSocialSignInDto>) {
       (Object as any).assign(this, init);
@@ -8174,6 +8196,186 @@ export module CodeMashHub2 {
     public workflows: { [index: string]: UsageWorkflowPeriodDto } = {};
 
     public constructor(init?: Partial<UsageBillingDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsRegionRefDto {
+    // @DataMember
+    public code: string;
+
+    // @DataMember
+    public name: string;
+
+    public constructor(init?: Partial<CostsRegionRefDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsPlanDto {
+    // @DataMember
+    public bundle?: ManagedServiceBundle;
+
+    // @DataMember
+    public billingPeriod?: SubscriptionBillingPeriod;
+
+    // @DataMember
+    public isTrial: boolean;
+
+    // @DataMember
+    public renewsOn?: string;
+
+    // @DataMember
+    public enabledProjects: number;
+
+    // @DataMember
+    public projectCap: number;
+
+    // @DataMember
+    public includedRegions?: number;
+
+    // @DataMember
+    public regions: CostsRegionRefDto[] = [];
+
+    public constructor(init?: Partial<CostsPlanDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsChargeDto {
+    // @DataMember
+    public name: string;
+
+    // @DataMember
+    public clusterId?: string;
+
+    // @DataMember
+    public cents: number;
+
+    public constructor(init?: Partial<CostsChargeDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsExtraUsageDto {
+    // @DataMember
+    public totalCents: number;
+
+    // @DataMember
+    public waived?: string;
+
+    // @DataMember
+    public lines: CostsChargeDto[] = [];
+
+    public constructor(init?: Partial<CostsExtraUsageDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsDatabaseDto {
+    // @DataMember
+    public projectId: string;
+
+    // @DataMember
+    public projectName: string;
+
+    // @DataMember
+    public env: string;
+
+    // @DataMember
+    public integrationName: string;
+
+    public constructor(init?: Partial<CostsDatabaseDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsClusterDto {
+    // @DataMember
+    public id: string;
+
+    // @DataMember
+    public displayName: string;
+
+    // @DataMember
+    public region: CostsRegionRefDto;
+
+    // @DataMember
+    public tierCode: string;
+
+    // @DataMember
+    public databaseCount: number;
+
+    // @DataMember
+    public thisMonthCents?: number;
+
+    // @DataMember
+    public databases: CostsDatabaseDto[] = [];
+
+    public constructor(init?: Partial<CostsClusterDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsAddOnDto {
+    // @DataMember
+    public code: string;
+
+    // @DataMember
+    public name: string;
+
+    // @DataMember
+    public quantity: number;
+
+    public constructor(init?: Partial<CostsAddOnDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CostsRegionDto {
+    // @DataMember
+    public region: CostsRegionRefDto;
+
+    // @DataMember
+    public projectCount: number;
+
+    // @DataMember
+    public clusters: CostsClusterDto[] = [];
+
+    public constructor(init?: Partial<CostsRegionDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class CurrentMonthCostsDto {
+    // @DataMember
+    public period: string;
+
+    // @DataMember
+    public plan: CostsPlanDto;
+
+    // @DataMember
+    public extraUsage?: CostsExtraUsageDto;
+
+    // @DataMember
+    public clusters: CostsClusterDto[] = [];
+
+    // @DataMember
+    public addOns: CostsAddOnDto[] = [];
+
+    // @DataMember
+    public otherRegions: CostsRegionDto[] = [];
+
+    public constructor(init?: Partial<CurrentMonthCostsDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -8928,6 +9130,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public systemRoleAttachments?: RoleItemDto[];
+
+    // @DataMember
+    public systemRoleAttachmentsRevisions?: { [index: string]: number };
 
     // @DataMember
     public authorization?: AuthorizationDto;
@@ -9840,6 +10045,22 @@ export module CodeMashHub2 {
     public isRevoked: boolean;
 
     public constructor(init?: Partial<AccountPasskeyListItemDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class AccountEmailPreferencesDto {
+    // @DataMember
+    public gettingStartedTips: boolean;
+
+    // @DataMember
+    public newsAndOffers: boolean;
+
+    // @DataMember
+    public alwaysSent: string[] = [];
+
+    public constructor(init?: Partial<AccountEmailPreferencesDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -10787,6 +11008,10 @@ export module CodeMashHub2 {
     }
   }
 
+  export interface IAiPartialResult {
+    hasPartialResult: boolean;
+  }
+
   // @DataContract
   export class EndUserOwnRecordsRowDto {
     // @DataMember(Name="schemaId")
@@ -11123,25 +11348,6 @@ export module CodeMashHub2 {
     public addresses: string[] = [];
 
     public constructor(init?: Partial<NetworkAddressesDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
-  // @DataContract
-  export class IntegrationTestResultItemDto {
-    // @DataMember
-    public operation: string;
-
-    // @DataMember
-    public result: string;
-
-    // @DataMember
-    public errors?: IReadOnlyList<string>;
-
-    // @DataMember
-    public detail?: string;
-
-    public constructor(init?: Partial<IntegrationTestResultItemDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -15719,6 +15925,15 @@ export module CodeMashHub2 {
     }
   }
 
+  export class GetAccountCurrentMonthCostsResponse extends ResponseBase {
+    public item?: CurrentMonthCostsDto;
+
+    public constructor(init?: Partial<GetAccountCurrentMonthCostsResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class PromoteEnvironmentResponse extends ResponseBase {
     public item?: PromotionResultDto;
 
@@ -16119,6 +16334,15 @@ export module CodeMashHub2 {
     public stopped: boolean;
 
     public constructor(init?: Partial<OnboardingEmailsResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class MyEmailPreferencesResponse extends ResponseBase {
+    public item?: AccountEmailPreferencesDto;
+
+    public constructor(init?: Partial<MyEmailPreferencesResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -20816,6 +21040,28 @@ export module CodeMashHub2 {
     }
   }
 
+  /** @description Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions. */
+  // @Route("/{version}/account/costs/current-month", "GET")
+  // @Api(Description="Get the account's current month costs: plan, extra usage, database clusters with their databases, add-ons, other regions.")
+  export class GetAccountCurrentMonthCosts
+    extends RequestBase
+    implements IReturn<GetAccountCurrentMonthCostsResponse>
+  {
+    public constructor(init?: Partial<GetAccountCurrentMonthCosts>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetAccountCurrentMonthCosts';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetAccountCurrentMonthCostsResponse();
+    }
+  }
+
   // @Route("/{version}/account/verify", "POST")
   export class VerifyAccount extends RequestBase implements IReturn<EmptyResponse>, IHasAccountId {
     public token: string;
@@ -23355,6 +23601,7 @@ export module CodeMashHub2 {
   }
 
   // @Route("/{version}/account/emails/onboarding/{Token}", "GET")
+  // @Route("/v3/v3/account/emails/onboarding/{Token}", "GET")
   // @DataContract
   export class OpenOnboardingEmailsLink
     extends RequestBase
@@ -23379,6 +23626,7 @@ export module CodeMashHub2 {
   }
 
   // @Route("/{version}/account/emails/onboarding/{Token}", "POST")
+  // @Route("/v3/v3/account/emails/onboarding/{Token}", "POST")
   // @DataContract
   export class UseOnboardingEmailsLink
     extends RequestBase
@@ -23402,6 +23650,57 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new OnboardingEmailsResponse();
+    }
+  }
+
+  // @Route("/{version}/account/me/email-preferences", "GET")
+  export class GetMyEmailPreferences
+    extends RequestBase
+    implements IReturn<MyEmailPreferencesResponse>
+  {
+    public constructor(init?: Partial<GetMyEmailPreferences>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetMyEmailPreferences';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new MyEmailPreferencesResponse();
+    }
+  }
+
+  // @Route("/{version}/account/me/email-preferences", "PUT")
+  // @DataContract
+  export class UpdateMyEmailPreferencesRequest
+    extends RequestBase
+    implements IReturn<MyEmailPreferencesResponse>
+  {
+    /** @description "Getting started tips": the onboarding e-mails. Leave out to keep it as it is. */
+    // @DataMember
+    // @ApiMember(Description="\"Getting started tips\": the onboarding e-mails. Leave out to keep it as it is.")
+    public gettingStartedTips?: boolean;
+
+    /** @description "News and offers": product news and offers. Leave out to keep it as it is. */
+    // @DataMember
+    // @ApiMember(Description="\"News and offers\": product news and offers. Leave out to keep it as it is.")
+    public newsAndOffers?: boolean;
+
+    public constructor(init?: Partial<UpdateMyEmailPreferencesRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'UpdateMyEmailPreferencesRequest';
+    }
+    public getMethod() {
+      return 'PUT';
+    }
+    public createResponse() {
+      return new MyEmailPreferencesResponse();
     }
   }
 
@@ -24669,6 +24968,29 @@ export module CodeMashHub2 {
     }
   }
 
+  /** @description Replaces the app return addresses a social sign-in may come back to. */
+  // @Route("/{version}/membership/authentication/app-return-urls", "PUT")
+  // @Api(Description="Replaces the app return addresses a social sign-in may come back to.")
+  export class UpdateAppReturnUrls extends CodeMashRequestBase implements IReturn<EmptyResponse> {
+    /** @description The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed. */
+    // @ApiMember(Description="The complete new list, e.g. [\"myapp://auth/callback\"]. Exact match; whatever is not in the list stops being allowed.")
+    public urls: string[] = [];
+
+    public constructor(init?: Partial<UpdateAppReturnUrls>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'UpdateAppReturnUrls';
+    }
+    public getMethod() {
+      return 'PUT';
+    }
+    public createResponse() {
+      return new EmptyResponse();
+    }
+  }
+
   /** @description Gets the project's configured membership authentication sign-in flows. */
   // @Route("/{version}/membership/authentication", "GET")
   // @Api(Description="Gets the project's configured membership authentication sign-in flows.")
@@ -24708,29 +25030,6 @@ export module CodeMashHub2 {
     }
     public getTypeName() {
       return 'UpdateAuthenticationSettings';
-    }
-    public getMethod() {
-      return 'PUT';
-    }
-    public createResponse() {
-      return new EmptyResponse();
-    }
-  }
-
-  /** @description Replaces the app return addresses a social sign-in may come back to. */
-  // @Route("/{version}/membership/authentication/app-return-urls", "PUT")
-  // @Api(Description="Replaces the app return addresses a social sign-in may come back to.")
-  export class UpdateAppReturnUrls extends CodeMashRequestBase implements IReturn<EmptyResponse> {
-    /** @description The complete new list, e.g. ["myapp://auth/callback"]. Exact match; whatever is not in the list stops being allowed. */
-    // @ApiMember(Description="The complete new list, e.g. [\"myapp://auth/callback\"]. Exact match; whatever is not in the list stops being allowed.")
-    public urls: string[] = [];
-
-    public constructor(init?: Partial<UpdateAppReturnUrls>) {
-      super(init);
-      (Object as any).assign(this, init);
-    }
-    public getTypeName() {
-      return 'UpdateAppReturnUrls';
     }
     public getMethod() {
       return 'PUT';
@@ -26244,8 +26543,8 @@ export module CodeMashHub2 {
     public collectionName: string;
 
     public databaseIntegrationId?: string;
-    /** @description The records to insert as a MongoDB extended-JSON array of documents. */
-    // @ApiMember(Description="The records to insert as a MongoDB extended-JSON array of documents.", IsRequired=true)
+    /** @description The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out. */
+    // @ApiMember(Description="The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     public documents: string;
 
     public constructor(init?: Partial<InsertManyRecords>) {
@@ -26272,8 +26571,8 @@ export module CodeMashHub2 {
     public collectionName: string;
 
     public databaseIntegrationId?: string;
-    /** @description The record to insert, as a MongoDB extended-JSON document string. */
-    // @ApiMember(Description="The record to insert, as a MongoDB extended-JSON document string.", IsRequired=true)
+    /** @description The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out. */
+    // @ApiMember(Description="The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     public document: string;
 
     public constructor(init?: Partial<InsertRecord>) {
@@ -31141,6 +31440,10 @@ export module CodeMashHub2 {
     /** @description Optional database integration id; omit to use the project's default. */
     // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
     public databaseIntegrationId?: string;
+
+    /** @description Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device. */
+    // @ApiMember(Description="Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device.")
+    public integrationId?: string;
 
     public constructor(init?: Partial<GetPushDevices>) {
       super(init);
