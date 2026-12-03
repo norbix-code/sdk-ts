@@ -27,6 +27,7 @@ Accessed as `norbix.hub.account` on the [`Norbix`](../../README.md#authenticatio
 | [`joinTrialWaitlist`](#jointrialwaitlist)                                     | `POST`   | `/{version}/account/trial-waitlist`                                          | `project` |
 | [`createTeamMemberFromInvitation`](#createteammemberfrominvitation)           | `POST`   | `/{version}/account/team/member`                                             | `project` |
 | [`getAccountUsageBilling`](#getaccountusagebilling)                           | `GET`    | `/{version}/account/usage-billing`                                           | `project` |
+| [`getAccountCurrentMonthCosts`](#getaccountcurrentmonthcosts)                 | `GET`    | `/{version}/account/costs/current-month`                                     | `project` |
 | [`verifyAccount`](#verifyaccount)                                             | `POST`   | `/{version}/account/verify`                                                  | `project` |
 | [`deleteNotificationsGroup`](#deletenotificationsgroup)                       | `DELETE` | `/{version}/account/projects/{projectId}/notifications/settings/group`       | `project` |
 | [`deleteNotificationsTag`](#deletenotificationstag)                           | `DELETE` | `/{version}/account/projects/{projectId}/notifications/settings/tag`         | `project` |
@@ -114,6 +115,8 @@ Accessed as `norbix.hub.account` on the [`Norbix`](../../README.md#authenticatio
 | [`accountVerifyPasskeyEnrollment`](#accountverifypasskeyenrollment)           | `POST`   | `/{version}/account/userauth/passkey/verify-enrollment`                      | `project` |
 | [`getMyAccountUserProfile`](#getmyaccountuserprofile)                         | `GET`    | `/{version}/account/me`                                                      | `project` |
 | [`updateMyAccountUserPhone`](#updatemyaccountuserphone)                       | `PUT`    | `/{version}/account/me/phone`                                                | `project` |
+| [`getMyEmailPreferences`](#getmyemailpreferences)                             | `GET`    | `/{version}/account/me/email-preferences`                                    | `project` |
+| [`updateMyEmailPreferences`](#updatemyemailpreferences)                       | `PUT`    | `/{version}/account/me/email-preferences`                                    | `project` |
 | [`createAiServiceUser`](#createaiserviceuser)                                 | `POST`   | `/{version}/account/ai/service-users`                                        | `project` |
 | [`listAiServiceUsers`](#listaiserviceusers)                                   | `GET`    | `/{version}/account/ai/service-users`                                        | `project` |
 | [`rotateAiServiceUserKey`](#rotateaiserviceuserkey)                           | `POST`   | `/{version}/account/ai/service-users/{Id}/keys`                              | `project` |
@@ -561,6 +564,26 @@ const result = await norbix.hub.account.getAccountUsageBilling({
   // See CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.GetAccountUsageBillingResponse
+```
+
+[↑ Top](#endpoints)
+
+### getAccountCurrentMonthCosts
+
+`GET` `/{version}/account/costs/current-month`
+
+This month's costs of the account: `item.plan` (bundle, billing period, projects, regions), `item.extraUsage` (lines in cents), `item.clusters` (with their databases), `item.addOns` and `item.otherRegions`.
+
+**Request DTO**: `CodeMashHub2.GetAccountCurrentMonthCosts`
+**Response**: `CodeMashHub2.GetAccountCurrentMonthCostsResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.hub.account.getAccountCurrentMonthCosts();
+// → typed as CodeMashHub2.GetAccountCurrentMonthCostsResponse
 ```
 
 [↑ Top](#endpoints)
@@ -2482,6 +2505,48 @@ const result = await norbix.hub.account.updateMyAccountUserPhone({
   // See CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.EmptyResponse
+```
+
+[↑ Top](#endpoints)
+
+### getMyEmailPreferences
+
+`GET` `/{version}/account/me/email-preferences`
+
+The signed-in person's e-mail choices: `item.gettingStartedTips`, `item.newsAndOffers`, and `item.alwaysSent` (the e-mails that are always sent).
+
+**Request DTO**: `CodeMashHub2.GetMyEmailPreferences`
+**Response**: `CodeMashHub2.MyEmailPreferencesResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.hub.account.getMyEmailPreferences();
+// → typed as CodeMashHub2.MyEmailPreferencesResponse
+```
+
+[↑ Top](#endpoints)
+
+### updateMyEmailPreferences
+
+`PUT` `/{version}/account/me/email-preferences`
+
+Changes the signed-in person's e-mail choices. A field left out keeps its value; the answer holds the saved choices.
+
+**Request DTO**: `CodeMashHub2.UpdateMyEmailPreferencesRequest`
+**Response**: `CodeMashHub2.MyEmailPreferencesResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.hub.account.updateMyEmailPreferences({
+  newsAndOffers: false,
+});
+// → typed as CodeMashHub2.MyEmailPreferencesResponse
 ```
 
 [↑ Top](#endpoints)

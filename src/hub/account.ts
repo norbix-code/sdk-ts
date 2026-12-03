@@ -6,7 +6,7 @@ import type { CodeMashHub2 } from '../types/hub2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: account
- * Endpoints: 122
+ * Endpoints: 125
  */
 export class AccountModule {
   constructor(private readonly transport: Transport) {}
@@ -327,6 +327,27 @@ export class AccountModule {
     return this.transport.send<CodeMashHub2.GetAccountUsageBillingResponse>({
       target: 'hub',
       path: '/{version}/account/usage-billing',
+      method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/account/costs/current-month
+   * This month's costs of the account: the plan, extra usage, clusters, add-ons
+   * and the other regions.
+   * Request DTO: GetAccountCurrentMonthCosts
+   */
+  getAccountCurrentMonthCosts = (
+    request: Partial<CodeMashHub2.GetAccountCurrentMonthCosts> = {} as Partial<CodeMashHub2.GetAccountCurrentMonthCosts>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.GetAccountCurrentMonthCostsResponse> => {
+    return this.transport.send<CodeMashHub2.GetAccountCurrentMonthCostsResponse>({
+      target: 'hub',
+      path: '/{version}/account/costs/current-month',
       method: 'GET',
       request,
       pathParams: [],
@@ -1986,6 +2007,47 @@ export class AccountModule {
     return this.transport.send<CodeMashHub2.EmptyResponse>({
       target: 'hub',
       path: '/{version}/account/me/phone',
+      method: 'PUT',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/account/me/email-preferences
+   * The signed-in person's e-mail choices: getting-started tips, news and offers,
+   * and the e-mails that are always sent.
+   * Request DTO: GetMyEmailPreferences
+   */
+  getMyEmailPreferences = (
+    request: Partial<CodeMashHub2.GetMyEmailPreferences> = {} as Partial<CodeMashHub2.GetMyEmailPreferences>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.MyEmailPreferencesResponse> => {
+    return this.transport.send<CodeMashHub2.MyEmailPreferencesResponse>({
+      target: 'hub',
+      path: '/{version}/account/me/email-preferences',
+      method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * PUT /{version}/account/me/email-preferences
+   * Changes the signed-in person's e-mail choices. A field left out keeps its value.
+   * Request DTO: UpdateMyEmailPreferencesRequest
+   */
+  updateMyEmailPreferences = (
+    request: Partial<CodeMashHub2.UpdateMyEmailPreferencesRequest> = {} as Partial<CodeMashHub2.UpdateMyEmailPreferencesRequest>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.MyEmailPreferencesResponse> => {
+    return this.transport.send<CodeMashHub2.MyEmailPreferencesResponse>({
+      target: 'hub',
+      path: '/{version}/account/me/email-preferences',
       method: 'PUT',
       request,
       pathParams: [],
