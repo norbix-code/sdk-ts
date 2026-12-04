@@ -216,3 +216,14 @@ reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBund
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-01T00:00:00Z
 reason = "minimatch 10.2.5 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version. Dev-only, never shipped in @norbix.ai/ts (npm ls --omit=dev: empty). Owner decision 2026-12-02 (sup_5mQE): ignore for 30 days, then re-check."
+
+# Added 2026-12-04 (social cookie sessions, sdk-ts#176; owner: "Yes, add them" / "Yes, add and release"): two new advisories on npm's bundled tar.
+[[IgnoredVulns]]
+id = "GHSA-9hmx-4f52-v64x"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm does not bundle yet. Dev-only, never shipped in @norbix.ai/ts (npm ls --omit=dev: empty). Owner decision 2026-12-04: ignore until 2027-01-01, then re-check."
+
+[[IgnoredVulns]]
+id = "GHSA-xm6h-2993-3ch9"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm does not bundle yet. Dev-only, never shipped in @norbix.ai/ts (npm ls --omit=dev: empty). Owner decision 2026-12-04: ignore until 2027-01-01, then re-check."
