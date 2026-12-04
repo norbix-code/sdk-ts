@@ -21,6 +21,9 @@ import type {
   SocialSignInResult,
   SocialSignInStart,
   SocialSignInUrlOptions,
+  SocialSessionSignInResult,
+  SocialBrowserSessionSignInResult,
+  SocialBrowserSessionCompletion,
 } from '../client/types.js'; // @hand-written
 import type { CodeMashApi2 } from '../types/api2.dtos.js';
 
@@ -208,6 +211,68 @@ export class AuthModule {
   };
 
   /**
+   * POST /{version}/membership/auth/social/{provider}/exchange with
+   * `mode: 'session'` — the server form for a same-origin `HttpOnly` relay.
+   * Trades the one-time code (2 minutes, once) for the native server session a
+   * password sign-in creates (`api.auth.signIn`): no JWT is issued, the
+   * session is revocable with `api.auth.signOut` (a replay then answers 401),
+   * ends on a password change of the login (within 60 s) and lives a sliding
+   * 30 days, never past 90. Keep `sessionId` in your own `HttpOnly` cookie and
+   * use it as `auth: { type: 'session', sessionId }`.
+   *
+   * Sends no cookie and no token. `codeVerifier`: as `exchangeSocialCode`.
+   * Errors: as `exchangeSocialCode`; a gateway without social sessions answers
+   * no `sessionId` (NORBIX_NO_SESSION). Needs a gateway released after ms-v2.6.39.
+   */
+  exchangeSocialCodeForSession = async (
+    provider: SocialProvider | string,
+    code: string,
+    options: RequestOverrideOptions & { codeVerifier?: string } = {},
+  ): Promise<SocialSessionSignInResult> => {
+    const { codeVerifier, ...overrides } = options;
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/exchange',
+      method: 'POST',
+      request: { provider, code, codeVerifier, mode: 'session' },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      omitCookies: true,
+      ...overrides,
+    });
+    return socialSessionResultOf(answer);
+  };
+
+  /**
+   * POST /{version}/membership/auth/social/{provider}/exchange with
+   * `mode: 'browserSession'` — the browser form, for a `browserSession`
+   * client. The gateway sets the session cookie (the password sign-in's:
+   * `HttpOnly`, `SameSite=Strict`) and the answer carries public user data
+   * only; no id and no JWT reach JavaScript. The page and the API must be on
+   * one site (a same-origin proxy, or the project's API under your domain): a
+   * call from another site is refused (CM-ERRORS-MEMBERSHIP-066) before the
+   * code is used. Needs a gateway released after ms-v2.6.39.
+   */
+  exchangeSocialCodeForBrowserSession = async (
+    provider: SocialProvider | string,
+    code: string,
+    options: RequestOverrideOptions & { codeVerifier?: string } = {},
+  ): Promise<SocialBrowserSessionSignInResult> => {
+    const { codeVerifier, ...overrides } = options;
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse | undefined>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/exchange',
+      method: 'POST',
+      request: { provider, code, codeVerifier, mode: 'browserSession' },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      requiresBrowserSession: true,
+      ...overrides,
+    });
+    return socialBrowserResultOf(answer);
+  };
+
+  /**
    * Browser only: send the page to `socialSignInUrl(provider, options)`. Pass a
    * `returnUrl` (your return page; without one the gateway comes back to the
    * environment's Admin Portal `/oauth/callback`), and on that page call
@@ -267,6 +332,27 @@ export class AuthModule {
     if (answer.kind !== 'signIn') return answer;
     const kept = takePkceVerifier('signIn', answer.provider);
     const result = await this.exchangeSocialCode(answer.provider, answer.code, {
+      ...options,
+      codeVerifier: options.codeVerifier ?? kept,
+    });
+    return { kind: 'signedIn', provider: answer.provider, result };
+  };
+
+  /**
+   * `completeSocialSignIn` for a `browserSession` client: reads the return
+   * page and trades a sign-in code with `exchangeSocialCodeForBrowserSession`,
+   * sending the PKCE verifier `redirectToSocialSignIn` kept (and forgetting it,
+   * also on failure). The browser then holds the session cookie; nothing is
+   * stored by the SDK. `link`, `error` and `none` answer as `completeSocialSignIn`.
+   */
+  completeSocialSignInToBrowserSession = async (
+    url?: string | URL,
+    options: RequestOverrideOptions & { codeVerifier?: string } = {},
+  ): Promise<SocialBrowserSessionCompletion> => {
+    const answer = this.readSocialReturn(url);
+    if (answer.kind !== 'signIn') return answer;
+    const kept = takePkceVerifier('signIn', answer.provider);
+    const result = await this.exchangeSocialCodeForBrowserSession(answer.provider, answer.code, {
       ...options,
       codeVerifier: options.codeVerifier ?? kept,
     });
@@ -371,6 +457,46 @@ export class AuthModule {
   };
 
   /**
+   * `signInWithIdToken` with `mode: 'session'`: the same checks, ending in the
+   * native server session (`sessionId`, no JWT) — for a server that relays a
+   * phone's provider token. Sends no cookie and no token. Needs a gateway
+   * released after ms-v2.6.39.
+   */
+  signInWithIdTokenForSession = async (
+    provider: SocialProvider | string,
+    input: SignInWithIdTokenInput,
+    options: RequestOverrideOptions = {},
+  ): Promise<SocialSessionSignInResult> => {
+    if (!input?.idToken && !input?.accessToken) {
+      throw new NorbixError({
+        message:
+          'signInWithIdTokenForSession needs an idToken (or, for Facebook on Android, an accessToken).',
+        status: 0,
+        code: 'NORBIX_NO_ID_TOKEN',
+      });
+    }
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/id-token',
+      method: 'POST',
+      request: {
+        provider,
+        idToken: input.idToken,
+        accessToken: input.accessToken,
+        rawNonce: input.rawNonce,
+        givenName: input.givenName,
+        familyName: input.familyName,
+        mode: 'session',
+      },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      omitCookies: true,
+      ...options,
+    });
+    return socialSessionResultOf(answer);
+  };
+
+  /**
    * A fresh nonce for `signInWithIdToken`: `{ rawNonce, hashedNonce }`. Same as
    * the top-level `createNonce()` export.
    */
@@ -405,5 +531,38 @@ function socialResultOf(
     displayName: answer.displayName,
     expiresAt: answer.expiresAt,
     credentialVersion: answer.meta?.['credentialVersion'],
+  };
+}
+
+/** The server form's answer: the session id is required; a JWT in it is dropped. */
+function socialSessionResultOf(
+  answer: CodeMashApi2.SocialSignInTokenResponse | undefined,
+): SocialSessionSignInResult {
+  if (!answer?.sessionId) {
+    throw new NorbixError({
+      message:
+        'The social sign-in answer carries no session id (the gateway may be older than social sessions).',
+      status: 0,
+      code: 'NORBIX_NO_SESSION',
+    });
+  }
+  return {
+    sessionId: answer.sessionId,
+    userId: answer.userId,
+    displayName: answer.displayName,
+    expiresAt: answer.expiresAt,
+    credentialVersion: answer.meta?.['credentialVersion'],
+  };
+}
+
+/** The browser form's answer: public user data only — an id or a JWT never reaches the app. */
+function socialBrowserResultOf(
+  answer: CodeMashApi2.SocialSignInTokenResponse | undefined,
+): SocialBrowserSessionSignInResult {
+  return {
+    userId: answer?.userId,
+    displayName: answer?.displayName,
+    expiresAt: answer?.expiresAt,
+    credentialVersion: answer?.meta?.['credentialVersion'],
   };
 }
