@@ -71,18 +71,20 @@ await user.api.auth.signOut();
 
 Sign a project user in with Google, Apple, Microsoft, GitHub, Facebook, X or Okta. The browser goes to the gateway, the gateway to the provider, and back to your page with a **one-time code** (never a token). Your page trades the code for the same JWT a project password sign-in gives.
 
-| Method                        | Verb   | Path                                                                             |
-| ----------------------------- | ------ | -------------------------------------------------------------------------------- |
-| `socialSignInUrl`             | `GET`  | `/{version}/membership/auth/social/{provider}` (a URL, not a call)               |
-| `exchangeSocialCode`          | `POST` | `/{version}/membership/auth/social/{provider}/exchange`                          |
-| `redirectToSocialSignIn`      | —      | browser: navigates to `socialSignInUrl`, with PKCE by default                    |
-| `readSocialReturn`            | —      | reads `code` / `provider` / `intent` / `error` from the page URL                 |
-| `completeSocialSignIn`        | —      | `readSocialReturn` + `exchangeSocialCode` with the kept verifier                 |
-| `createPkcePair`              | —      | package root: `{ codeVerifier, codeChallenge }` (S256)                           |
-| `beginSocialSignIn`           | —      | native apps: `{ url, codeVerifier }` (start URL with `returnUrl` + PKCE)         |
-| `completeSocialSignInFromUrl` | —      | native apps: reads the app callback URL and exchanges the code                   |
-| `signInWithIdToken`           | `POST` | `/{version}/membership/auth/social/{provider}/id-token` (native sign-in)         |
-| `createNonce`                 | —      | package root and `api.auth`: `{ rawNonce, hashedNonce }` for `signInWithIdToken` |
+| Method                                | Verb   | Path                                                                                                          |
+| ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| `socialSignInUrl`                     | `GET`  | `/{version}/membership/auth/social/{provider}` (a URL, not a call)                                            |
+| `exchangeSocialCode`                  | `POST` | `/{version}/membership/auth/social/{provider}/exchange`                                                       |
+| `redirectToSocialSignIn`              | —      | browser: navigates to `socialSignInUrl`, with PKCE by default                                                 |
+| `readSocialReturn`                    | —      | reads `code` / `provider` / `intent` / `error` from the page URL                                              |
+| `completeSocialSignIn`                | —      | `readSocialReturn` + `exchangeSocialCode` with the kept verifier                                              |
+| `createPkcePair`                      | —      | package root: `{ codeVerifier, codeChallenge }` (S256)                                                        |
+| `beginSocialSignIn`                   | —      | native apps: `{ url, codeVerifier }` (start URL with `returnUrl` + PKCE)                                      |
+| `exchangeSocialCodeForSession`        | `POST` | the exchange with `mode: 'session'`: a native cookie session ([below](#social-sign-in-with-a-cookie-session)) |
+| `exchangeSocialCodeForBrowserSession` | `POST` | the exchange with `mode: 'browserSession'`                                                                    |
+| `completeSocialSignInFromUrl`         | —      | native apps: reads the app callback URL and exchanges the code                                                |
+| `signInWithIdToken`                   | `POST` | `/{version}/membership/auth/social/{provider}/id-token` (native sign-in)                                      |
+| `createNonce`                         | —      | package root and `api.auth`: `{ rawNonce, hashedNonce }` for `signInWithIdToken`                              |
 
 ```ts
 const norbix = new Norbix({ projectId, baseUrl: { api: apiUrl } });
@@ -125,7 +127,7 @@ A plain link has no PKCE (no verifier to keep); the code is still bound to the b
 - **The start runs on the project's own API host.** `auth.socialSignIn[].startUrl` is the absolute start on that host; `startPath` is still there. `socialSignInUrl` builds the same link on the project host (the host your API calls go to). On the shared host (`api.norbix.ai`) a project processed in another region is refused with `CM-ERRORS-PROJECTS-040` before the start runs; for a project in the shared host's region the gateway sends the start once (302) to the project host.
 - **The redirect URI to register at the provider** (Google, Apple, …) is the integration's `callbackUrl` (`GET /{version}/membership/integrations/{id}`, for the environment asked for), also in `auth.socialSignIn[].callbackUrl`. When the environment has an **Admin Portal** address saved, it is on your portal, so the provider shows your own domain: `https://<your portal>/auth/social/<provider>/callback`. The portal sends the browser on to Norbix (a 307 redirect, which keeps Apple's form POST). Register your Admin Portal callback at the provider, and add the portal's domain to the provider's authorized domains (Google) or "Domains and Subdomains" (Apple Services ID). With no portal address saved, it is the project host: `https://pr-<32 hex>.api.<domain>/v3/membership/auth/social/<provider>/callback/<projectId>/<ENV>`. Register one URI per environment that signs users in (users land in that environment). An environment without its own copy of the integration uses the PROD copy, so the PROD OAuth client must list that environment's URI too.
 - `returnUrl` is where the user lands: `?code=…&provider=…` on success, `?error=…` on failure. It must be absolute https (http only on localhost) with its origin in the project's allowed origins, **or** exactly one of the project's **app return addresses** (Membership → App return addresses, e.g. `myapp://auth/callback`; set them with `hub.membership.updateAppReturnUrls`). Without a `returnUrl`, the user lands on the environment's Admin Portal `/oauth/callback`; with no portal either, the start is refused with `CM-ERRORS-MEMBERSHIP-052`. A refused `returnUrl` sends the browser to the portal's `/oauth/callback` with `error=return_url_not_allowed` (JSON 052 without a portal). There are no OAuth modes any more: a new user gets the roles from the Membership sign-up settings, like a password sign-up, and the provider name (`google`, `apple`, `facebook`, …) as a tag.
-- `exchangeSocialCode(provider, code, { codeVerifier? })` answers `{ bearerToken, userId, displayName, expiresAt, credentialVersion }`. The code lasts 2 minutes and works once (`CM-ERRORS-MEMBERSHIP-051` after that). The JWT lives like a remembered sign-in (sliding 30 days, never past 90 days; the SDK swaps in renewed tokens, see README "Sessions"); there is no refresh token and no cookie session, and the SDK does not store it: call `norbix.setBearerToken(bearerToken)`. It has no `passwordChangeRequired`.
+- `exchangeSocialCode(provider, code, { codeVerifier? })` answers `{ bearerToken, userId, displayName, expiresAt, credentialVersion }`. The code lasts 2 minutes and works once (`CM-ERRORS-MEMBERSHIP-051` after that). The JWT lives like a remembered sign-in (sliding 30 days, never past 90 days; the SDK swaps in renewed tokens, see README "Sessions"); there is no refresh token and no cookie session, and the SDK does not store it: call `norbix.setBearerToken(bearerToken)`. For a cookie session instead, see [Social sign-in with a cookie session](#social-sign-in-with-a-cookie-session). It has no `passwordChangeRequired`.
 - The sign-in must finish in the browser that started it (a short `HttpOnly` cookie); another browser gets `error=state_mismatch`. On iOS / Android open the start URL in the system browser auth session, not an embedded web view (see [React Native and Expo](#social-sign-in-in-react-native-and-expo)).
 - `error` values on the return page: `access_denied` (or another provider error), `email_in_use` (sign in the usual way, then link this provider), `invite_only`, `user_blocked`, `state_mismatch`, `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
 - PKCE errors (HTTP 400):
@@ -136,6 +138,65 @@ A plain link has no PKCE (no verifier to keep); the code is still bound to the b
   | `CM-ERRORS-MEMBERSHIP-059` | the start's `codeChallenge` is not a 43-character base64url S256 challenge                                                                                                 | a generic error                                                                   |
 
 - A link code (`intent=link`) is never exchanged; see [Link a social account](./membership.md#link-a-social-account).
+
+#### Social sign-in with a cookie session
+
+An app that signs users in with `api.auth.signIn` / `browserSignIn` (a native cookie session, no JWT) can end a social sign-in in **the same session**: revocable with `signOut`, a sliding 30 days (never past 90), ended by a password change of the login. No JWT is issued. Needs a gateway released after ms-v2.6.39 and `@norbix.ai/ts` with these methods (see the CHANGELOG); `exchangeSocialCode` keeps answering the token, so nothing changes for existing apps.
+
+| Method                                 | Form    | Answers                                                                               |
+| -------------------------------------- | ------- | ------------------------------------------------------------------------------------- |
+| `exchangeSocialCodeForSession`         | server  | `{ sessionId, userId, displayName, expiresAt, credentialVersion }`                    |
+| `signInWithIdTokenForSession`          | server  | the same, from a phone's provider token                                               |
+| `exchangeSocialCodeForBrowserSession`  | browser | `{ userId, displayName, expiresAt, credentialVersion }`; the browser holds the cookie |
+| `completeSocialSignInToBrowserSession` | browser | `completeSocialSignIn` for a `browserSession` client (sends the kept PKCE verifier)   |
+
+- **Server form** (a same-origin `HttpOnly` relay, Node): the relay starts the sign-in, keeps the PKCE verifier, trades the code and keeps `sessionId` in its own cookie (`Secure; HttpOnly; SameSite=Lax`). The browser never sees the id, a token or the verifier. Each user request: `new Norbix({ projectId, auth: { type: 'session', sessionId } })`.
+- **Browser form** (`auth: { type: 'browserSession' }`): the gateway sets `ss-id` / `ss-pid` / `ss-opt` (`HttpOnly`, `SameSite=Strict`, `Secure` on https, with the install's cookie domain — `.norbix.ai` on the managed service), so the page and the API must be on **one site**: a same-origin proxy that re-issues `Set-Cookie` for its own host (drop or rewrite `Domain`) and sends `Cookie` back, or the project's API under your domain. A call from another site is refused with `CM-ERRORS-MEMBERSHIP-066` before the code is used. For most web apps the server form is simpler.
+- Errors: as `exchangeSocialCode` (051 used / expired code, 058 PKCE), plus `CM-ERRORS-MEMBERSHIP-065` (unknown mode). A gateway without social sessions answers no session id: `NORBIX_NO_SESSION`.
+- When the login is blocked, the session ends at its next renewal (up to 15 days for a 30-day session), as a password session does.
+
+Migration for a same-origin `HttpOnly` relay (Express shown; any server works):
+
+```ts
+import { Norbix, createPkcePair } from '@norbix.ai/ts';
+
+const anon = new Norbix({ projectId: 'pr_…', auth: { type: 'none' } });
+const cookie = { httpOnly: true, secure: true, sameSite: 'lax' as const, path: '/' };
+
+// 1. Start: the verifier stays on the server (a short HttpOnly cookie).
+app.get('/auth/google', async (req, res) => {
+  const { codeVerifier, codeChallenge } = await createPkcePair();
+  res.cookie('pkce_google', codeVerifier, { ...cookie, maxAge: 10 * 60_000 });
+  res.redirect(
+    anon.api.auth.socialSignInUrl('google', {
+      returnUrl: 'https://app.example.com/auth/google/return', // an allowed origin
+      codeChallenge,
+    }),
+  );
+});
+
+// 2. Return: trade the code for the native session — before: exchangeSocialCode → bearerToken.
+app.get('/auth/google/return', async (req, res) => {
+  const back = anon.api.auth.readSocialReturn(`https://app.example.com${req.originalUrl}`);
+  if (back.kind !== 'signIn')
+    return res.redirect(`/login?error=${back.kind === 'error' ? back.error : 'none'}`);
+  const { sessionId } = await anon.api.auth.exchangeSocialCodeForSession('google', back.code, {
+    codeVerifier: req.cookies.pkce_google,
+  });
+  res.clearCookie('pkce_google', cookie);
+  res.cookie('sid', sessionId, { ...cookie, maxAge: 30 * 24 * 3_600_000 });
+  res.redirect('/'); // no id, token or code left in the URL
+});
+
+// 3. Per request, and sign-out — the same as after api.auth.signIn.
+const asUser = (req) =>
+  new Norbix({ projectId: 'pr_…', auth: { type: 'session', sessionId: req.cookies.sid } });
+app.post('/auth/logout', async (req, res) => {
+  await asUser(req).api.auth.signOut(); // the server session ends; a replay answers 401
+  res.clearCookie('sid', cookie);
+  res.status(204).end();
+});
+```
 
 #### Social sign-in in React Native and Expo
 
