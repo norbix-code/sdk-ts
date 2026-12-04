@@ -438,7 +438,9 @@ export interface SignInWithIdTokenInput {
 
 /**
  * What `api.auth.exchangeSocialCode(...)` answers: the same JWT a project
- * password sign-in gives (14 days, no refresh token, no cookie session).
+ * password sign-in gives with "Remember me" (no refresh token, no cookie
+ * session). For a cookie session use `exchangeSocialCodeForSession` (server)
+ * or `exchangeSocialCodeForBrowserSession` (browser).
  */
 export interface SocialSignInResult {
   /** The JWT. Use it as a bearer token: `norbix.setBearerToken(bearerToken)`. */
@@ -451,6 +453,51 @@ export interface SocialSignInResult {
   /** Version of the user's credentials when the token was issued. */
   credentialVersion?: string;
 }
+
+/**
+ * What `api.auth.exchangeSocialCodeForSession(...)` and
+ * `api.auth.signInWithIdTokenForSession(...)` answer (server form): the native
+ * server session a password sign-in creates (`api.auth.signIn`) — revocable
+ * with `api.auth.signOut`, a sliding 30 days, never past 90 — and public user
+ * data. No JWT is issued. Needs a gateway
+ * released after ms-v2.6.39 (the first with social sessions).
+ */
+export interface SocialSessionSignInResult {
+  /**
+   * The session credential. Keep it server-side (an `HttpOnly` cookie of your
+   * own) and send it as `auth: { type: 'session', sessionId }`. Never put it
+   * in a URL, browser storage, app state or logs.
+   */
+  sessionId: string;
+  /** The user's id, `usr_…`. */
+  userId?: string;
+  displayName?: string;
+  /** When the session ends if it is not used (ISO 8601); each use slides it. */
+  expiresAt?: string;
+  /** Version of the user's credentials when the session started. */
+  credentialVersion?: string;
+}
+
+/**
+ * What `api.auth.exchangeSocialCodeForBrowserSession(...)` answers (browser
+ * form): public user data only. The browser holds the session cookie.
+ */
+export interface SocialBrowserSessionSignInResult {
+  /** The user's id, `usr_…`. */
+  userId?: string;
+  displayName?: string;
+  /** When the session ends if it is not used (ISO 8601); each use slides it. */
+  expiresAt?: string;
+  /** Version of the user's credentials when the session started. */
+  credentialVersion?: string;
+}
+
+/** What `api.auth.completeSocialSignInToBrowserSession(...)` answers. */
+export type SocialBrowserSessionCompletion =
+  | { kind: 'signedIn'; provider: string; result: SocialBrowserSessionSignInResult }
+  | { kind: 'link'; provider: string; code: string }
+  | { kind: 'error'; error: string; provider?: string }
+  | { kind: 'none' };
 
 /**
  * What the app page that the gateway sends the browser back to holds, read by

@@ -3955,6 +3955,10 @@ export module CodeMashApi2 {
     // @DataMember
     public bearerToken?: string;
 
+    /** @description Mode `session`: the native server session's id — the credential, like a password sign-in's `sessionId`. Send it as the `ss-id` cookie; end it with `POST /v3/auth/logout`. Never logged. */
+    // @DataMember
+    public sessionId?: string;
+
     // @DataMember
     public userId?: string;
 
@@ -6450,6 +6454,10 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The PKCE code verifier whose S256 was sent as codeChallenge at the start. Required when the start had a codeChallenge; must be left out when it had none (CM-ERRORS-MEMBERSHIP-058, the code is used up).")
     public codeVerifier?: string;
 
+    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token. browserSession: the same session set as this browser's session cookie; the answer carries neither a token nor the id. Unknown: CM-ERRORS-MEMBERSHIP-065; browserSession from another site: CM-ERRORS-MEMBERSHIP-066. */
+    // @DataMember
+    public mode?: string;
+
     public constructor(init?: Partial<ExchangeSocialSignInCodeRequest>) {
       super(init);
       (Object as any).assign(this, init);
@@ -6502,6 +6510,10 @@ export module CodeMashApi2 {
     // @DataMember
     // @ApiMember(Description="Apple only: the family name the app received on the user's first sign-in.")
     public familyName?: string;
+
+    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token. browserSession: the same session set as this browser's session cookie; the answer carries neither a token nor the id. Unknown: CM-ERRORS-MEMBERSHIP-065; browserSession from another site: CM-ERRORS-MEMBERSHIP-066. */
+    // @DataMember
+    public mode?: string;
 
     public constructor(init?: Partial<SignInWithSocialIdTokenRequest>) {
       super(init);
