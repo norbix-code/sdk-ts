@@ -6736,6 +6736,9 @@ export module CodeMashHub2 {
     // @DataMember(Name="userGeneralInfo")
     public userGeneralInfo?: UserGeneralInfoDto;
 
+    // @DataMember(Name="marketingOptIn")
+    public marketingOptIn?: boolean;
+
     // @DataMember(Name="roles")
     public roles?: string[];
 
