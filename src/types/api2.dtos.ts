@@ -477,7 +477,20 @@ export module CodeMashApi2 {
   }
 
   // @DataContract
-  export class SaveUserWithRolesBase extends SaveUser {
+  export class SaveNewUser extends SaveUser {
+    /** @description The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent. */
+    // @DataMember
+    // @ApiMember(DataType="boolean", Description="The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.", Name="MarketingOptIn", ParameterType="body")
+    public marketingOptIn?: boolean;
+
+    public constructor(init?: Partial<SaveNewUser>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class SaveUserWithRolesBase extends SaveNewUser {
     // @DataMember
     public roles: string[] = [];
 
@@ -5641,7 +5654,7 @@ export module CodeMashApi2 {
   // @Route("/{version}/membership/auth/register/guest", "POST")
   // @Api(Description="Membership")
   // @DataContract
-  export class SaveGuestUser extends SaveUser implements IReturn<SaveGuestUserResponse> {
+  export class SaveGuestUser extends SaveNewUser implements IReturn<SaveGuestUserResponse> {
     public constructor(init?: Partial<SaveGuestUser>) {
       super(init);
       (Object as any).assign(this, init);
@@ -5661,7 +5674,7 @@ export module CodeMashApi2 {
   // @Route("/{version}/membership/auth/register/phone", "POST")
   // @Api(Description="Membership")
   // @DataContract
-  export class SavePhoneUser extends SaveUser implements IReturn<IdResponse> {
+  export class SavePhoneUser extends SaveNewUser implements IReturn<IdResponse> {
     /** @description Phone number for the new user, in E.164 format. */
     // @DataMember
     // @ApiMember(Description="Phone number for the new user, in E.164 format.", IsRequired=true)
@@ -5687,7 +5700,7 @@ export module CodeMashApi2 {
   // @Api(Description="Membership")
   // @DataContract
   export class SaveUserNameUser
-    extends SaveUser
+    extends SaveNewUser
     implements IReturn<IdResponse>, IPublicRegistrationRequest
   {
     // @DataMember
@@ -5721,7 +5734,7 @@ export module CodeMashApi2 {
   // @Api(Description="Membership")
   // @DataContract
   export class SaveEmailUser
-    extends SaveUser
+    extends SaveNewUser
     implements IReturn<IdResponse>, IPublicRegistrationRequest
   {
     // @DataMember
@@ -6137,6 +6150,11 @@ export module CodeMashApi2 {
     // @DataMember
     // @ApiMember(Description="Optional last name; wins over the one taken from FullName.")
     public lastName?: string;
+
+    /** @description Optional. The person's own choice: true = send them news and offers. Leave it out and the person starts with marketing off. Transactional e-mails are always sent. */
+    // @DataMember
+    // @ApiMember(DataType="boolean", Description="Optional. The person's own choice: true = send them news and offers. Leave it out and the person starts with marketing off. Transactional e-mails are always sent.", Name="MarketingOptIn")
+    public marketingOptIn?: boolean;
 
     public constructor(init?: Partial<FinishInvitationRequest>) {
       super(init);

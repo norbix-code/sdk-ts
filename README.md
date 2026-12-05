@@ -120,10 +120,13 @@ const user = await norbix.api.membership.saveEmailUser({
   password: 'correct-horse-battery-staple',
   firstName: 'Ada',
   lastName: 'Lovelace',
+  marketingOptIn: true, // the person ticked "send me news and offers"
 });
 
 console.log(user.id);
 ```
+
+`marketingOptIn` (also on `saveUserNameUser`, `savePhoneUser` and `finishInvitation`): the person agreed to news and offers. Leave it out and the person starts with marketing off. E-mails about the account itself are always sent.
 
 #### 2. Insert a record
 
