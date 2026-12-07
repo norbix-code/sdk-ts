@@ -173,6 +173,73 @@ export function isEmailNotVerifiedError(error: unknown): error is NorbixError {
 }
 
 /**
+ * The answers of the second sign-in step of a project that asks for an e-mailed code after the
+ * password (project setting `RequireSignInEmailCode`). All are HTTP 401 on the password sign-in.
+ */
+export const SIGN_IN_CODE_NEEDED_ERROR_CODE = 'CM-ERRORS-MEMBERSHIP-USERS-055';
+export const SIGN_IN_CODE_WRONG_ERROR_CODE = 'CM-ERRORS-MEMBERSHIP-USERS-056';
+export const SIGN_IN_CODE_LOCKED_ERROR_CODE = 'CM-ERRORS-MEMBERSHIP-USERS-057';
+export const SIGN_IN_CODE_TOO_MANY_ERROR_CODE = 'CM-ERRORS-MEMBERSHIP-USERS-058';
+export const SIGN_IN_CODE_CANNOT_SEND_ERROR_CODE = 'CM-ERRORS-MEMBERSHIP-USERS-059';
+
+/**
+ * What the second sign-in step said:
+ * - `codeNeeded` — the password was right, a 6-digit code was e-mailed, nobody is signed in yet.
+ *   Ask for the code and send the same user name and password again with `signInCode`.
+ *   The same request without a code sends a new one (not within 30 seconds of the last).
+ * - `wrongCode` — the code is wrong, used or older than 10 minutes. Let the user type again.
+ * - `locked` — five wrong codes: code sign-in is locked for 30 minutes.
+ * - `tooManyCodes` — five codes were sent within 30 minutes; wait before asking for another.
+ * - `cannotSend` — the project cannot send the e-mail right now; nobody can sign in with a password.
+ */
+export type SignInCodeKind = 'codeNeeded' | 'wrongCode' | 'locked' | 'tooManyCodes' | 'cannotSend';
+
+const SIGN_IN_CODE_KINDS: Record<string, SignInCodeKind> = {
+  [SIGN_IN_CODE_NEEDED_ERROR_CODE]: 'codeNeeded',
+  [SIGN_IN_CODE_WRONG_ERROR_CODE]: 'wrongCode',
+  [SIGN_IN_CODE_LOCKED_ERROR_CODE]: 'locked',
+  [SIGN_IN_CODE_TOO_MANY_ERROR_CODE]: 'tooManyCodes',
+  [SIGN_IN_CODE_CANNOT_SEND_ERROR_CODE]: 'cannotSend',
+};
+
+/**
+ * A password sign-in (`norbix.login`, `api.auth.signIn`, `api.auth.browserSignIn`) stopped at
+ * the second step. It is still a `NorbixAuthError` (HTTP 401), so older `catch` blocks keep
+ * working; `kind` says which answer it is. For `codeNeeded`, `method` is how the code travels
+ * (`EmailCode`) and `sentTo` is the masked address (`to•••@example.com`) to show the user.
+ *
+ * The SDK never keeps the password: the app holds it in memory until the code is typed.
+ */
+export class NorbixSignInCodeError extends NorbixAuthError {
+  public readonly kind: SignInCodeKind;
+  /** How the code travels. `EmailCode` today. Set for `codeNeeded`. */
+  public readonly method?: string;
+  /** The masked address the code went to. Set for `codeNeeded`. */
+  public readonly sentTo?: string;
+
+  constructor(from: NorbixError, kind: SignInCodeKind, meta: Record<string, unknown> = {}) {
+    super({
+      message: from.message,
+      status: from.status,
+      code: from.code,
+      fieldErrors: from.fieldErrors,
+      url: from.url,
+      raw: from.raw,
+      retryAfterSeconds: from.retryAfterSeconds,
+    });
+    this.name = 'NorbixSignInCodeError';
+    this.kind = kind;
+    this.method = textOrUndefined(meta['method']);
+    this.sentTo = textOrUndefined(meta['sentTo']);
+  }
+}
+
+/** True when `error` is an answer of the second sign-in step ({@link NorbixSignInCodeError}). */
+export function isSignInCodeError(error: unknown): error is NorbixSignInCodeError {
+  return error instanceof NorbixSignInCodeError;
+}
+
+/**
  * A cookie-session client got a 401. `reason` tells the two cases apart:
  * `expired` (signed out, timed out, or never valid) and `credentialsChanged`
  * (the password was changed or reset after this session signed in). In both
@@ -312,6 +379,20 @@ export function errorFromBody(args: {
     retryAfterSeconds: args.retryAfterSeconds,
   };
 
+  if (args.status === 401) {
+    const kind = [code, ...fieldErrors.map((e) => e.errorCode)]
+      .map((c) => (c ? SIGN_IN_CODE_KINDS[c] : undefined))
+      .find((k) => k !== undefined);
+    if (kind) {
+      // `method` / `sentTo` travel in `responseStatus.meta`; an error's own `context` is read too.
+      const top = responseStatusOf(args.raw)?.['meta'];
+      const meta = {
+        ...(fieldErrors.find((e) => e.meta)?.meta ?? {}),
+        ...(isRecord(top) ? top : {}),
+      };
+      return new NorbixSignInCodeError(new NorbixAuthError(opts), kind, meta);
+    }
+  }
   if (args.status === 401 || args.status === 403) return new NorbixAuthError(opts);
   if (args.status === 400) return new NorbixValidationError(opts);
   return new NorbixError(opts);

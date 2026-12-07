@@ -227,6 +227,11 @@ export class Norbix {
    * status 401) and the app shows its sign-in again. The SDK never keeps the
    * credentials.
    *
+   * A project that asks for an e-mailed code after the password answers the
+   * first call with `NorbixSignInCodeError` (`kind: 'codeNeeded'`, `sentTo`):
+   * nobody is signed in yet. Call again with the same user name and password
+   * plus `signInCode`. The same call without a code sends a new one.
+   *
    * The login call itself runs unauthenticated — no Authorization header is
    * sent for /auth even if a token is already configured.
    *
@@ -235,9 +240,12 @@ export class Norbix {
    */
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     this.assertNoAuthMode('login()');
+    const { signInCode, ...rest } = credentials;
     const body: Record<string, unknown> = {
-      provider: credentials.provider ?? 'credentials',
-      ...credentials,
+      provider: rest.provider ?? 'credentials',
+      ...rest,
+      // The code of the second sign-in step travels in `meta`.
+      ...(signInCode ? { meta: { ...(rest.meta ?? {}), signInCode } } : {}),
     };
     // Don't leak the explicit `provider` undefined back into the body.
     if (!body.provider) delete body.provider;

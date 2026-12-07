@@ -67,7 +67,10 @@ export class AuthModule {
     userName: credentials.userName,
     password: credentials.password,
     rememberMe: credentials.rememberMe ?? false,
-    meta: { ignore: 'jwt' },
+    meta: {
+      ignore: 'jwt',
+      ...(credentials.signInCode ? { signInCode: credentials.signInCode } : {}),
+    },
   });
 
   /**

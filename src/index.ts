@@ -4,16 +4,23 @@ export {
   EMAIL_NOT_VERIFIED_ERROR_CODE,
   errorFromBody,
   isEmailNotVerifiedError,
+  isSignInCodeError,
   isFailedBody,
   NorbixAuthError,
   NorbixError,
   NorbixNetworkError,
   NorbixSessionExpiredError,
+  NorbixSignInCodeError,
   NorbixTimeoutError,
   NorbixValidationError,
   readErrorBody,
+  SIGN_IN_CODE_CANNOT_SEND_ERROR_CODE,
+  SIGN_IN_CODE_LOCKED_ERROR_CODE,
+  SIGN_IN_CODE_NEEDED_ERROR_CODE,
+  SIGN_IN_CODE_TOO_MANY_ERROR_CODE,
+  SIGN_IN_CODE_WRONG_ERROR_CODE,
 } from './client/errors.js';
-export type { NorbixErrorItem, NorbixErrorPayload } from './client/errors.js';
+export type { NorbixErrorItem, NorbixErrorPayload, SignInCodeKind } from './client/errors.js';
 export { createNonce, createPkcePair, pkceChallenge } from './client/pkce.js';
 export {
   projectHostLabel,

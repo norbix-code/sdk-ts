@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-03 10:15:17
+Date: 2026-12-07 19:15:15
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -951,46 +951,6 @@ export module CodeMashHub2 {
     public isEnabled: boolean;
 
     public constructor(init?: Partial<MembershipIntegrationRequest>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
-  export class DisplayName {
-    public value: string;
-
-    public constructor(init?: Partial<DisplayName>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
-  export class RoleName {
-    public name: string;
-    public displayName: string;
-    // @Ignore()
-    public isAdministrator: boolean;
-
-    // @Ignore()
-    public isAuthenticated: boolean;
-
-    // @Ignore()
-    public isGuest: boolean;
-
-    // @Ignore()
-    public isRootRole: boolean;
-
-    // @Ignore()
-    public isCollaboratorRole: boolean;
-
-    // @Ignore()
-    public isProjectSystemRole: boolean;
-
-    // @Ignore()
-    public isAccountSystemRole: boolean;
-
-    // @Ignore()
-    public isSystemRole: boolean;
-
-    public constructor(init?: Partial<RoleName>) {
       (Object as any).assign(this, init);
     }
   }
@@ -8864,6 +8824,9 @@ export module CodeMashHub2 {
     // @DataMember
     public requireEmailVerification?: boolean;
 
+    // @DataMember
+    public requireSignInEmailCode?: boolean;
+
     public constructor(init?: Partial<AuthenticationFlowSummaryDto>) {
       (Object as any).assign(this, init);
     }
@@ -10609,6 +10572,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public requireEmailVerification: boolean;
+
+    // @DataMember
+    public requireSignInEmailCode: boolean;
 
     public constructor(init?: Partial<MembershipAuthorizationViewDto>) {
       (Object as any).assign(this, init);
@@ -15302,6 +15268,9 @@ export module CodeMashHub2 {
     public projectId?: string;
 
     // @DataMember
+    public reporterId?: string;
+
+    // @DataMember
     public kind: SupportCaseKind;
 
     // @DataMember
@@ -16651,7 +16620,7 @@ export module CodeMashHub2 {
   }
 
   // @DataContract
-  export class ApplyDatabaseSchemaBundleResponse extends ResponseBase {
+  export class ApplyDatabaseSchemaBundleResponse extends ResponseBase implements IAiPartialResult {
     // @DataMember
     public tier?: string;
 
@@ -18469,6 +18438,7 @@ export module CodeMashHub2 {
 
   export class GetSchedulerTaskRunsResponse extends ResponseBase {
     public logsEnabled: boolean;
+    public storageWarning?: string;
     public runs: SchedulerTaskRunDto[] = [];
 
     public constructor(init?: Partial<GetSchedulerTaskRunsResponse>) {
@@ -20826,6 +20796,24 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new CreateStripeCheckoutSessionResponse();
+    }
+  }
+
+  // @Route("/{version}/account/stripe/end-trial", "POST")
+  // @DataContract
+  export class EndManagedServiceTrial extends RequestBase implements IReturn<EmptyResponse> {
+    public constructor(init?: Partial<EndManagedServiceTrial>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'EndManagedServiceTrial';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new EmptyResponse();
     }
   }
 
@@ -24853,6 +24841,10 @@ export module CodeMashHub2 {
     /** @description Setting = 'RequireEmailVerification': true = a password sign-in is refused (CM-ERRORS-MEMBERSHIP-USERS-052) until the user opened the verification link. Needs verification e-mails on ('AllowUserVerification'). Default false. */
     // @ApiMember(Description="Setting = 'RequireEmailVerification': true = a password sign-in is refused (CM-ERRORS-MEMBERSHIP-USERS-052) until the user opened the verification link. Needs verification e-mails on ('AllowUserVerification'). Default false.")
     public requireEmailVerification?: boolean;
+
+    /** @description Setting = 'RequireSignInEmailCode': true = every password sign-in of this project's users also needs a 6-digit code sent to the login's e-mail address. The first sign-in call answers 401 CM-ERRORS-MEMBERSHIP-USERS-055 (meta.method = EmailCode, meta.sentTo); the second sends the same password plus meta.signInCode. Needs an e-mail integration. A login with no e-mail address is not asked. Default false. */
+    // @ApiMember(Description="Setting = 'RequireSignInEmailCode': true = every password sign-in of this project's users also needs a 6-digit code sent to the login's e-mail address. The first sign-in call answers 401 CM-ERRORS-MEMBERSHIP-USERS-055 (meta.method = EmailCode, meta.sentTo); the second sends the same password plus meta.signInCode. Needs an e-mail integration. A login with no e-mail address is not asked. Default false.")
+    public requireSignInEmailCode?: boolean;
 
     /** @description Setting = 'UserVerificationCallback': your app's "confirm your e-mail" page (https://…, http only for localhost); the link is it + #token=…, and the page confirms the token. Empty = the admin portal page. */
     // @ApiMember(Description="Setting = 'UserVerificationCallback': your app's \"confirm your e-mail\" page (https://…, http only for localhost); the link is it + #token=…, and the page confirms the token. Empty = the admin portal page.")
@@ -30255,9 +30247,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Sync (wait for the result, default) or Async (fire and forget).")
     public invocationType: CodeInvocationType;
 
-    /** @description The service user the function acts as (usr_…); omitted = you. */
+    /** @description The service user the function acts as (usr_…); omitted = you. An AI service user (aisu_…) cannot be run as: an AI caller passes a service user of the project. */
     // @DataMember
-    // @ApiMember(Description="The service user the function acts as (usr_…); omitted = you.")
+    // @ApiMember(Description="The service user the function acts as (usr_…); omitted = you. An AI service user (aisu_…) cannot be run as: an AI caller passes a service user of the project.")
     public runAsUserId?: string;
 
     /** @description A JSON object → envelope config. No bindings: a manual call has nothing to bind them with. */

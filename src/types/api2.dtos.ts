@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-03 10:15:12
+Date: 2026-12-07 19:15:14
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -478,9 +478,9 @@ export module CodeMashApi2 {
 
   // @DataContract
   export class SaveNewUser extends SaveUser {
-    /** @description The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent. */
+    /** @description Optional. The person's own choice (the sign-up form's "Send me news and offers" box): true = send them news and offers. Leave it out and the person starts with marketing off. A person who is already a contact keeps their choice. Transactional e-mails are always sent. */
     // @DataMember
-    // @ApiMember(DataType="boolean", Description="The person's own marketing choice (the sign-up form's checkbox). true = they agreed to marketing messages; false or not sent = marketing starts blocked. Only for the new login and a new contact; an existing contact keeps its choice. Transactional messages are always sent.", Name="MarketingOptIn", ParameterType="body")
+    // @ApiMember(DataType="boolean", Description="Optional. The person's own choice (the sign-up form's \"Send me news and offers\" box): true = send them news and offers. Leave it out and the person starts with marketing off. A person who is already a contact keeps their choice. Transactional e-mails are always sent.", Name="MarketingOptIn", ParameterType="body")
     public marketingOptIn?: boolean;
 
     public constructor(init?: Partial<SaveNewUser>) {
@@ -3968,7 +3968,6 @@ export module CodeMashApi2 {
     // @DataMember
     public bearerToken?: string;
 
-    /** @description Mode `session`: the native server session's id — the credential, like a password sign-in's `sessionId`. Send it as the `ss-id` cookie; end it with `POST /v3/auth/logout`. Never logged. */
     // @DataMember
     public sessionId?: string;
 
@@ -6415,6 +6414,7 @@ export module CodeMashApi2 {
   }
 
   /** @description Membership */
+  // @Route("/{version}/membership/auth/social/{Provider}/callback/{Env}", "GET POST")
   // @Route("/{version}/membership/auth/social/{Provider}/callback/{ProjectId}/{Env}", "GET POST")
   // @Api(Description="Membership")
   // @DataContract
@@ -6472,8 +6472,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The PKCE code verifier whose S256 was sent as codeChallenge at the start. Required when the start had a codeChallenge; must be left out when it had none (CM-ERRORS-MEMBERSHIP-058, the code is used up).")
     public codeVerifier?: string;
 
-    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token. browserSession: the same session set as this browser's session cookie; the answer carries neither a token nor the id. Unknown: CM-ERRORS-MEMBERSHIP-065; browserSession from another site: CM-ERRORS-MEMBERSHIP-066. */
+    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the code. */
     // @DataMember
+    // @ApiMember(Description="How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the code.")
     public mode?: string;
 
     public constructor(init?: Partial<ExchangeSocialSignInCodeRequest>) {
@@ -6529,8 +6530,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Apple only: the family name the app received on the user's first sign-in.")
     public familyName?: string;
 
-    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token. browserSession: the same session set as this browser's session cookie; the answer carries neither a token nor the id. Unknown: CM-ERRORS-MEMBERSHIP-065; browserSession from another site: CM-ERRORS-MEMBERSHIP-066. */
+    /** @description How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the token. */
     // @DataMember
+    // @ApiMember(Description="How the sign-in ends. token (default): the bearer token, as before. session: a native server session — the same revocable session a password sign-in creates — and its sessionId in the answer, no token (for a server that keeps it in an HttpOnly cookie and sends it as ss-id). browserSession: the same session set as this browser's session cookie (ss-id / ss-pid, HttpOnly, SameSite=Strict); the answer carries neither a token nor the id. A browserSession call from another site is refused (CM-ERRORS-MEMBERSHIP-066). Unknown: CM-ERRORS-MEMBERSHIP-065. A refused mode never uses the token.")
     public mode?: string;
 
     public constructor(init?: Partial<SignInWithSocialIdTokenRequest>) {
@@ -6653,9 +6655,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="When true, blocks all marketing messages to this user.")
     public blockAllMarketingMessages: boolean;
 
-    /** @description Per communication channel, the set of tags blocked for this user. Full replacement. */
+    /** @description Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement. */
     // @DataMember
-    // @ApiMember(Description="Per communication channel, the set of tags blocked for this user. Full replacement.")
+    // @ApiMember(Description="Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement.")
     public blockedTags?: { [index: string]: HashSet<string> };
 
     /** @description Database integration id. Optional — defaults to the project's default integration. */
