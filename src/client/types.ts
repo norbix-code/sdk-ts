@@ -275,6 +275,13 @@ export interface LoginCredentials {
   /** OAuth-style access token + secret, used for federated providers. */
   accessToken?: string;
   accessTokenSecret?: string;
+  /**
+   * The 6-digit code of the second sign-in step, for a project that asks for an e-mailed code
+   * after the password. The first call (no code) fails with `NorbixSignInCodeError`
+   * (`kind: 'codeNeeded'`); send the same user name and password again with the code.
+   * Sent as `meta.signInCode`.
+   */
+  signInCode?: string;
   meta?: Record<string, string>;
 }
 
@@ -304,6 +311,12 @@ export interface SignInCredentials {
    * default): a sliding 12 hours. Never more than 90 days from sign-in.
    */
   rememberMe?: boolean;
+  /**
+   * The 6-digit code of the second sign-in step, for a project that asks for an e-mailed code
+   * after the password. The first call (no code) fails with `NorbixSignInCodeError`
+   * (`kind: 'codeNeeded'`); send the same user name and password again with the code.
+   */
+  signInCode?: string;
 }
 
 /**

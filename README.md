@@ -184,6 +184,30 @@ const { userId } = await norbix.login({ userName: 'alice@team.io', password: 'se
 A project user's sign-in lives a **sliding 12 hours**, or a **sliding 30 days** with `rememberMe: true`, and never more than **90 days** from the sign-in. "Sliding" means each use moves the end, so an idle sign-in ends 6–12 hours (or 15–30 days) after its last call. A social sign-in counts as remembered.
 
 - **`rememberMe`.** `norbix.login`, `api.auth.signIn` and `api.auth.browserSignIn` take `rememberMe` (default `false`) and send it.
+- **Sign-in code (a code by e-mail after the password).** A project can ask every password sign-in for a 6-digit code sent to the login's e-mail address (project setting `RequireSignInEmailCode`, `norbix.hub.membership.updateAuthorizationSettings({ setting: 'RequireSignInEmailCode', requireSignInEmailCode: true })`). There are no extra routes. The first `norbix.login`, `api.auth.signIn` or `api.auth.browserSignIn` call (right password, no code) fails with `NorbixSignInCodeError`, `kind: 'codeNeeded'`: nobody is signed in, a code is in the mailbox, and `sentTo` is the masked address to show. Send the same user name and password again with `signInCode`. The same call without a code sends a new one (nothing new is sent within 30 seconds). A login with no e-mail address is not asked. Keep the password in memory only while the code screen is open.
+
+  ```ts
+  import { isSignInCodeError } from '@norbix.ai/ts';
+
+  try {
+    await norbix.login({ userName, password });
+  } catch (error) {
+    if (!isSignInCodeError(error)) throw error;
+    // error.kind: 'codeNeeded' | 'wrongCode' | 'locked' | 'tooManyCodes' | 'cannotSend'
+    if (error.kind === 'codeNeeded') showCodeScreen(error.sentTo); // "to•••@example.com"
+  }
+  // later, with the code the user typed:
+  await norbix.login({ userName, password, signInCode: '123456' });
+  ```
+
+  | `kind`         | gateway code (HTTP 401)          | what to do                                                                          |
+  | -------------- | -------------------------------- | ----------------------------------------------------------------------------------- |
+  | `codeNeeded`   | `CM-ERRORS-MEMBERSHIP-USERS-055` | ask for the code; `method` is `EmailCode`, `sentTo` the masked address              |
+  | `wrongCode`    | `…-056`                          | wrong, used or older than 10 minutes: let the user type again or ask for a new code |
+  | `locked`       | `…-057`                          | five wrong codes: code sign-in is locked for 30 minutes                             |
+  | `tooManyCodes` | `…-058`                          | five codes sent within 30 minutes: wait before asking for another                   |
+  | `cannotSend`   | `…-059`                          | the project cannot send the e-mail right now                                        |
+
 - **The token is renewed for you.** When less than half of a token's time is left, an answer carries a fresh token in the `norbix-session-token` header. If the request carried the client's stored bearer token (from `bearerToken`, `login` or `setBearerToken`), the SDK uses the new token from then on and calls `onSessionToken`, so you can save it. The old token keeps working until it expires. An API key, a per-call `bearerToken` and a cookie session are never swapped; `with()` does not copy the callback.
 
 ```ts
