@@ -1163,8 +1163,8 @@ export class MembershipModule {
   /**
    * POST /{version}/membership/auth/social/{Provider}/id-token — the raw call;
    * `api.auth.signInWithIdToken(provider, { idToken, … })` is the same call
-   * with a typed answer and a check that a token is there. Request DTO:
-   * SignInWithSocialIdTokenRequest.
+   * with a typed answer and a check that a token is there.
+   * Request DTO: SignInWithSocialIdTokenRequest.
    *
    * Hand-written for its scope, like `exchangeSocialSignInCode`: it sends no
    * credentials (`'unauthenticated'`), not the generated `'optional'`.
