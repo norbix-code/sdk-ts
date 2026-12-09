@@ -84,3 +84,5 @@ export {
   WORKFLOW_RUN_SETTLED_STATUSES,
 } from './workflows/index.js';
 export type { WaitForWorkflowRunOptions, WorkflowRun } from './workflows/index.js';
+export { COLLECTION_EXPORT_SETTLED_STATUSES } from './hub/database.js';
+export type { ExportRecordsOptions, WaitForCollectionExportOptions } from './hub/database.js';

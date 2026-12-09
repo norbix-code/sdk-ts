@@ -30,6 +30,8 @@ import { WebhooksModule } from './webhooks.js';
 import { WellKnownModule } from './well_known.js';
 
 // @hand-written:begin top
+export { COLLECTION_EXPORT_SETTLED_STATUSES } from './database.js';
+export type { ExportRecordsOptions, WaitForCollectionExportOptions } from './database.js';
 export type {
   EmailCampaignSchedulerTaskInput,
   GetSchedulerTaskRunsInput,
