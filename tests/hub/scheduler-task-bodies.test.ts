@@ -134,7 +134,6 @@ describe('hub.scheduler.getSchedulerTaskRuns — a Webhook call run carries the 
     const result = await norbix.hub.scheduler.getSchedulerTaskRuns({ id: 'tsk_1', take: 10 });
 
     expect(new URL(mock.lastCall!.url).pathname).toBe('/v2/scheduler/tasks/tsk_1/runs');
-    const run: CodeMashHub2.SchedulerTaskRunDto = result.runs[0];
-    expect(run.answer).toEqual(answer);
+    expect(result.runs[0]?.answer).toEqual(answer);
   });
 });
