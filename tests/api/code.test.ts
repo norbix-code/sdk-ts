@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CodeModule } from '../../src/api/code.js';
+import { NorbixError } from '../../src/index.js';
 import { createMockFetch, expectedUrl, makeClient, stubRequestForPath } from '../_helpers.js';
 
 /**
@@ -82,6 +83,60 @@ describe('api.code', () => {
       payload: { text: 'house', target: 'lt', fallbackTarget: 'en' },
     });
     expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
+  });
+
+  it("invokeMarketplaceFunction over a user's limit: one request, a NorbixError with 429, the code and when to try again", async () => {
+    const limit =
+      'One user may call this function 30 times a minute, and that is used up. Try again in 41 seconds.';
+    const sent: string[] = [];
+    const fetch = (async (input: string | URL | Request) => {
+      sent.push(String(input));
+      return new Response(
+        JSON.stringify({
+          isSuccess: false,
+          output: { reason: 'limit', message: limit },
+          responseStatus: {
+            errorCode: 'CM-ERRORS-MARKETPLACE-055',
+            message: limit,
+            errors: [
+              {
+                errorCode: 'CM-ERRORS-MARKETPLACE-055',
+                message: limit,
+                context: { Limit: 'perMinute', Max: '30' },
+              },
+            ],
+          },
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '41' } },
+      );
+    }) as unknown as typeof globalThis.fetch;
+    const { norbix } = makeClient({ fetch });
+
+    const failure = await norbix.api.code
+      .invokeMarketplaceFunction({
+        functionViewId: 'func_1',
+        payload: { text: 'house', target: 'lt' },
+      })
+      .then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+
+    expect(failure).toBeInstanceOf(NorbixError);
+    const error = failure as NorbixError;
+    expect({
+      status: error.status,
+      code: error.code,
+      retryAfterSeconds: error.retryAfterSeconds,
+      message: error.message,
+    }).toEqual({
+      status: 429,
+      code: 'CM-ERRORS-MARKETPLACE-055',
+      retryAfterSeconds: 41,
+      message: limit,
+    });
+    // A POST is not resent: the call is not paid twice.
+    expect(sent).toHaveLength(1);
   });
 
   it('invokeCodeWorkflow: POST /{version}/code/workflows/{Id}/invoke', async () => {
