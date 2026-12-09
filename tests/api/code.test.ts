@@ -7,7 +7,7 @@ import { createMockFetch, expectedUrl, makeClient, stubRequestForPath } from '..
  * Auto-generated. Do not edit by hand — run `npm run generate-endpoints`
  * to refresh this file from the DTO definitions.
  *
- * Tests for api.code (11 endpoints).
+ * Tests for api.code (12 endpoints).
  *
  * Each method is asserted against:
  *   - presence on the module (smoke check)
@@ -17,7 +17,7 @@ import { createMockFetch, expectedUrl, makeClient, stubRequestForPath } from '..
  *   - account-scope guard: throws NORBIX_ACCOUNT_SCOPE_REQUIRED without accountId
  */
 describe('api.code', () => {
-  it('module exposes 11 method(s)', () => {
+  it('module exposes 12 method(s)', () => {
     const mock = createMockFetch();
     const mod = new CodeModule({} as never);
     void mod; // silence unused — we only need the type
@@ -29,6 +29,7 @@ describe('api.code', () => {
     >;
     expect(ns).toBeDefined();
     void mock;
+    expect(typeof ns['invokeMarketplaceFunction']).toBe('function');
     expect(typeof ns['invokeCodeWorkflow']).toBe('function');
     expect(typeof ns['getCodeWorkflowWaitingRuns']).toBe('function');
     expect(typeof ns['resumeCodeWorkflowRun']).toBe('function');
@@ -40,6 +41,47 @@ describe('api.code', () => {
     expect(typeof ns['resumeCodeWorkflowRunByKey']).toBe('function');
     expect(typeof ns['retryCodeWorkflowRunStep']).toBe('function');
     expect(typeof ns['cancelCodeWorkflowRun']).toBe('function');
+  });
+
+  it('invokeMarketplaceFunction: POST /{version}/code/marketplace/functions/{FunctionViewId}/invoke', async () => {
+    const stub = stubRequestForPath(
+      '/{version}/code/marketplace/functions/{FunctionViewId}/invoke',
+    );
+    const expected = expectedUrl({
+      baseUrl: 'https://api.norbix.io',
+      path: '/{version}/code/marketplace/functions/{FunctionViewId}/invoke',
+      version: 'v2',
+      stub,
+    });
+    const { norbix, mock } = makeClient({});
+    const fn = (
+      norbix.api as unknown as Record<
+        string,
+        Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
+      >
+    )['code']!['invokeMarketplaceFunction']!;
+    await fn(stub);
+    expect(mock.lastCall).toBeDefined();
+    expect(mock.lastCall?.method).toBe('POST');
+    expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
+    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
+    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
+  });
+
+  it('invokeMarketplaceFunction: an app signed in as a project user calls a function by its func_ id; the id goes in the path, the payload in the body', async () => {
+    const { norbix, mock } = makeClient({});
+    await norbix.api.code.invokeMarketplaceFunction({
+      functionViewId: 'func_4wfmGwMTHP1hZwdfy1NQDe',
+      payload: { text: 'house', target: 'lt', fallbackTarget: 'en' },
+    });
+    expect(mock.lastCall?.method).toBe('POST');
+    expect(new URL(mock.lastCall!.url).pathname).toBe(
+      '/v2/code/marketplace/functions/func_4wfmGwMTHP1hZwdfy1NQDe/invoke',
+    );
+    expect(JSON.parse(mock.lastCall!.body!)).toEqual({
+      payload: { text: 'house', target: 'lt', fallbackTarget: 'en' },
+    });
+    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
   });
 
   it('invokeCodeWorkflow: POST /{version}/code/workflows/{Id}/invoke', async () => {
