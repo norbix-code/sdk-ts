@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-07 19:15:15
+Date: 2026-12-09 09:51:11
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -4551,9 +4551,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="SMS template id to send — pick one with get_sms_templates. Never invent it.")
     public templateId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description SMS provider integration id the campaign sends through — pick one with get_sms_integrations (the project default unless the user named another). Required; never invent it. */
@@ -4955,6 +4955,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public location: MarketplaceParameterLocation;
+
+    // @DataMember
+    public argument?: string;
 
     // @DataMember
     public valueTemplate?: string;
@@ -14290,6 +14293,9 @@ export module CodeMashHub2 {
     public attachmentFileIds?: string[];
 
     // @DataMember
+    public testOfIntegrationId?: string;
+
+    // @DataMember
     public templateIsSystem: boolean;
 
     public constructor(init?: Partial<EmailCampaignDto>) {
@@ -14326,6 +14332,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public outcome?: CampaignOutcomeDto;
+
+    // @DataMember
+    public testOfIntegrationId?: string;
 
     public constructor(init?: Partial<EmailCampaignListProjection>) {
       (Object as any).assign(this, init);
@@ -17089,6 +17098,9 @@ export module CodeMashHub2 {
   export class TestEmailIntegrationResponse extends ResponseBase {
     // @DataMember
     public items?: IReadOnlyList<IntegrationTestResultItemDto>;
+
+    // @DataMember
+    public campaignId?: string;
 
     public constructor(init?: Partial<TestEmailIntegrationResponse>) {
       super(init);
@@ -23962,7 +23974,9 @@ export module CodeMashHub2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -25242,9 +25256,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="When true, each taxonomy node also carries its own term tree (heavier response).")
     public includeTerms: boolean;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetDatabaseTaxonomyTreeRequest>) {
@@ -25338,9 +25352,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Term id to delete, from get_database_taxonomy_term_tree.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteDatabaseTaxonomyTermRequest>) {
@@ -25371,9 +25385,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Taxonomy id whose terms to delete, from get_database_taxonomies — or the taxonomy name (slug or title).", IsRequired=true)
     public taxonomyId: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description MongoDB extended-JSON match filter (a raw JSON object, e.g. {"active":false}) selecting which terms to delete. Automatically ANDed server-side with the taxonomyId, so it cannot affect other taxonomies. */
@@ -25419,9 +25433,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Term id from get_database_taxonomy_term_tree.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetDatabaseTaxonomyTermRequest>) {
@@ -25457,9 +25471,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Root taxonomy slug/name or id, txn_… (from get_database_taxonomies). Its terms are the roots; child-taxonomy terms nest under them.", IsRequired=true)
     public taxonomyName: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetDatabaseMergedTermTreeRequest>) {
@@ -25505,9 +25519,9 @@ export module CodeMashHub2 {
     // @ApiMember(DataType="integer", Description="Optional maximum depth to return below the root.")
     public depth?: number;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetDatabaseTaxonomyTermTreeRequest>) {
@@ -25538,9 +25552,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Taxonomy id to insert the term into, from get_database_taxonomies — or the taxonomy name (slug or title).", IsRequired=true)
     public taxonomyId: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description The term to insert, as a MongoDB extended-JSON document string (a raw JSON object). Supported term fields: name (string, or a {lang:value} map — required); description; slug (optional — the URL-safe name, unique inside the taxonomy; derived from name when omitted, e.g. 'France' → 'france', with a -2, -3… suffix when another term of the taxonomy already has that derived slug; an explicit slug another term has is refused, CM-ERRORS-TAXONOMIES-012); order (integer sort position, lower shows first — omit for unordered); parentId (id of the single parent term); multiParents ("additional categories": array of {taxonomyId, parentId}). The server stamps taxonomyId/taxonomyName automatically — do not include them. Example: {"name":"France","order":1}. */
@@ -25581,9 +25595,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Term id to update, from get_database_taxonomy_term_tree.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Partial update document as MongoDB extended-JSON (a raw JSON object of fields to change), applied with $set — only the given fields change. Updatable term fields: name (string or {lang:value} map — a new name re-derives the slug unless 'slug' is sent too; a derived slug another term has gets a -2, -3… suffix); slug (optional — set explicitly, unique inside the taxonomy, CM-ERRORS-TAXONOMIES-012 when another term has it); description; order (integer sort position, lower shows first — use this to numerate/rank terms; set null to clear); parentId (single parent term id — a term from THIS taxonomy's parent taxonomy; e.g. link a country to its region by setting the country term's parentId to the region term id); multiParents ("additional categories": array of {taxonomyId, parentId}). Example to rank a term: {"order":1}. */
@@ -26199,7 +26213,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to run the aggregation against.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The aggregation pipeline as a MongoDB extended-JSON array of stages. */
     // @ApiMember(Description="The aggregation pipeline as a MongoDB extended-JSON array of stages.", IsRequired=true)
     public pipeline: string;
@@ -26234,7 +26251,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The id of the record whose responsibility changes.", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The new responsible user (owner) id. */
     // @ApiMember(Description="The new responsible user (owner) id.", IsRequired=true)
     public newResponsibleUserId: string;
@@ -26262,7 +26282,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to count records in.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description Optional MongoDB extended-JSON filter. Empty means count all records. */
     // @ApiMember(Description="Optional MongoDB extended-JSON filter. Empty means count all records.")
     public filter?: string;
@@ -26292,7 +26315,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name the records live in.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The match filter as a MongoDB extended-JSON document. Required. An empty object ({}) matches every record and is refused unless AllRecords is true. */
     // @ApiMember(Description="The match filter as a MongoDB extended-JSON document. Required. An empty object ({}) matches every record and is refused unless AllRecords is true.", IsRequired=true)
     public filter: string;
@@ -26328,6 +26354,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The id of the record to delete.", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteRecord>) {
@@ -26356,7 +26384,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to read from.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The document field (dotted path allowed) to get distinct values for, e.g. 'status'. */
     // @ApiMember(Description="The document field (dotted path allowed) to get distinct values for, e.g. 'status'.", IsRequired=true)
     public field: string;
@@ -26397,7 +26428,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The saved aggregate id (maggr_…) to execute.", IsRequired=true)
     public aggregateId: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description Optional key/value substitutions for {TokenKey} placeholders in the saved pipeline. */
     // @ApiMember(Description="Optional key/value substitutions for {TokenKey} placeholders in the saved pipeline.")
     public tokens?: { [index: string]: string };
@@ -26428,7 +26462,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to read from.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description Optional MongoDB extended-JSON filter. Empty means match all records. */
     // @ApiMember(Description="Optional MongoDB extended-JSON filter. Empty means match all records.")
     public filter?: string;
@@ -26474,7 +26511,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The id of the record to fetch.", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description Set true to get every reference value as { id, display } (display = the target's displayField per the schema; null when the target is gone). Needs read permission on every source the schema links to (users, roles, taxonomy, collection, files) — otherwise the read is refused with CM-ERRORS-DATABASE-056 naming the source. Default false returns the stored ids. */
     // @ApiMember(Description="Set true to get every reference value as { id, display } (display = the target's displayField per the schema; null when the target is gone). Needs read permission on every source the schema links to (users, roles, taxonomy, collection, files) — otherwise the read is refused with CM-ERRORS-DATABASE-056 naming the source. Default false returns the stored ids.")
     public expandReferences: boolean;
@@ -26509,7 +26549,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to inspect.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetCollectionIndexes>) {
@@ -26535,7 +26577,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to insert into.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out. */
     // @ApiMember(Description="The records to insert as a MongoDB extended-JSON array of documents. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     public documents: string;
@@ -26563,7 +26608,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name to insert into.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out. */
     // @ApiMember(Description="The record to insert, as a MongoDB extended-JSON document string. A sent _id that belongs to a soft-deleted record of the collection is refused with CM-ERRORS-DATABASE-071 (409): use a new id or leave _id out.", IsRequired=true)
     public document: string;
@@ -26595,7 +26643,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The id of the record to replace.", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The replacement document as MongoDB extended-JSON. */
     // @ApiMember(Description="The replacement document as MongoDB extended-JSON.", IsRequired=true)
     public replacement: string;
@@ -26626,7 +26677,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Seeding mode: 'dummy' (server-generated sample data, default) or 'realistic' (caller-supplied documents).")
     public mode?: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description JSON array of {collectionName, count?, documents?}. count applies to dummy mode (max 100 per collection); documents (extended-JSON objects, may contain $seedRef placeholders) apply to realistic mode. */
     // @ApiMember(Description="JSON array of {collectionName, count?, documents?}. count applies to dummy mode (max 100 per collection); documents (extended-JSON objects, may contain $seedRef placeholders) apply to realistic mode.", IsRequired=true)
     public collections: string;
@@ -26654,7 +26708,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The collection (schema) name the records live in.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The match filter as a MongoDB extended-JSON document. An empty object ({}) matches every record and is refused unless AllRecords is true. */
     // @ApiMember(Description="The match filter as a MongoDB extended-JSON document. An empty object ({}) matches every record and is refused unless AllRecords is true.", IsRequired=true)
     public filter: string;
@@ -26698,7 +26755,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The id of the record to update.", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The partial update document (applied with $set), as MongoDB extended-JSON. Dotted paths reach nested data: {"address.city":"Vilnius"}, {"lines.2.qty":3}, {"lines.$[].qty":1}, or {"lines.$[line].qty":3} together with ArrayFilters. */
     // @ApiMember(Description="The partial update document (applied with $set), as MongoDB extended-JSON. Dotted paths reach nested data: {\"address.city\":\"Vilnius\"}, {\"lines.2.qty\":3}, {\"lines.$[].qty\":1}, or {\"lines.$[line].qty\":3} together with ArrayFilters.", IsRequired=true)
     public update: string;
@@ -27124,9 +27184,9 @@ export module CodeMashHub2 {
     extends CodeMashRequestBase
     implements IReturn<TestDatabaseAggregateResponse>
   {
-    /** @description Optional database integration id. When omitted, the project's default database integration is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id. When omitted, the project's default database integration is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Name of the collection (schema) to run the aggregation against. */
@@ -31337,9 +31397,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Optional account id to associate with the device.")
     public accountId?: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<RegisterDevice>) {
@@ -31365,8 +31425,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The device id (pnd_…) to delete. Get it from get_push_devices.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default for the environment. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default for the environment.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeletePushDevice>) {
@@ -31392,8 +31452,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The device id to fetch. Get it from get_push_devices.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushDevice>) {
@@ -31430,8 +31490,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Optional: only devices of this platform — ios, android, chrome or safari.")
     public platform?: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional push integration id: only the devices this integration can send to — its platform (Apple APNs → iOS, Firebase → Android …) and its kind of token. The Fake integration takes every device. */
@@ -34236,8 +34296,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The human user id (ct_…).", IsRequired=true)
     public userId: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetUserAiPlan>) {
@@ -34938,7 +34998,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The target collection (schema) name.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The CSV delimiter used at upload time. */
     // @ApiMember(Description="The CSV delimiter used at upload time.", IsRequired=true)
     public delimiter: string;
@@ -34974,6 +35037,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteCollectionImportRequest>) {
@@ -35002,6 +35067,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetCollectionImport>) {
@@ -35026,6 +35093,8 @@ export module CodeMashHub2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetCollectionImportsResponse>
   {
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetCollectionImports>) {
@@ -35115,7 +35184,9 @@ export module CodeMashHub2 {
     // @DataMember
     public campaign: EmailCampaignRequest;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional. true sends the campaign now (or at a campaignTime sooner than the review window). Without it, a campaign created by an AI tool must be scheduled at least 24 hours ahead for role-based / all-users / collection audiences and at least 1 hour ahead for direct recipient lists, or it is rejected with CM-ERRORS-CAMPAIGNS-017. Set it only when the user explicitly asked to send now. */
@@ -35149,7 +35220,9 @@ export module CodeMashHub2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteEmailCampaignRequest>) {
@@ -35178,8 +35251,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaign>) {
@@ -35204,8 +35277,8 @@ export module CodeMashHub2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetEmailCampaignsResponse>
   {
-    /** @description Optional. When omitted, the project's default database integration is used (resolved server-side from the project state). */
-    // @ApiMember(Description="Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: return only the campaign with this id. */
@@ -35254,8 +35327,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The email campaign id to list batches for. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional batch id to filter to a single batch. Get it from a prior call to this tool. */
@@ -35300,8 +35373,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The notification id within the batch. Get it from get_email_campaign_batch_notifications.", IsRequired=true)
     public notificationId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignBatchNotification>) {
@@ -35334,8 +35407,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign batch id to list notifications for. Get it from get_email_campaign_batches.", IsRequired=true)
     public batchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignBatchNotifications>) {
@@ -35364,8 +35437,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The email campaign id to get statistics for. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignStatistics>) {
@@ -35430,9 +35503,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -35483,9 +35556,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopEmailCampaignRequest>) {
@@ -35518,8 +35591,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign batch id to list messages for. Get it from get_email_campaign_batches.", IsRequired=true)
     public campaignBatchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignMessagesRequest>) {
@@ -35545,8 +35618,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id to delete. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteSmsCampaign>) {
@@ -35575,8 +35648,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaign>) {
@@ -35601,8 +35674,8 @@ export module CodeMashHub2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetSmsCampaignsResponse>
   {
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: return only the campaign with this id. */
@@ -35647,8 +35720,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.")
     public id?: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatches>) {
@@ -35685,8 +35758,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The notification id. Get it from get_sms_campaign_batch_notifications.", IsRequired=true)
     public notificationId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatchNotification>) {
@@ -35719,8 +35792,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign batch id. Get it from get_sms_campaign_batches.", IsRequired=true)
     public batchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatchNotifications>) {
@@ -35749,8 +35822,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignStatistics>) {
@@ -35815,9 +35888,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -35866,8 +35939,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopSmsCampaignRequest>) {
@@ -35900,8 +35973,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign batch id. Get it from get_sms_campaign_batches.", IsRequired=true)
     public campaignBatchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignMessagesRequest>) {
@@ -35932,9 +36005,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The audience, in the same shape as CreatePushCampaignRequest.campaign. Template and send options are ignored.")
     public campaign: PushCampaignRequest;
 
-    /** @description Optional. When omitted, the default database integration for the request's environment is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. When omitted, the default database integration for the request's environment is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignAudienceCountRequest>) {
@@ -35963,7 +36036,9 @@ export module CodeMashHub2 {
     // @DataMember
     public campaign: PushCampaignRequest;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional. true sends the campaign now (or at a campaignTime sooner than the review window). Without it, a campaign created by an AI tool must be scheduled at least 24 hours ahead for role-based / all-users / collection audiences and at least 1 hour ahead for direct recipient lists, or it is rejected with CM-ERRORS-CAMPAIGNS-017. Set it only when the user explicitly asked to send now. */
@@ -35999,9 +36074,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The push campaign id to delete. Get it from get_push_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeletePushCampaignRequest>) {
@@ -36030,8 +36105,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaign>) {
@@ -36056,8 +36131,8 @@ export module CodeMashHub2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetPushCampaignsResponse>
   {
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: only campaigns built on this push template id. */
@@ -36098,8 +36173,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The push campaign id to list batches for. Get it from get_push_campaigns.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: only return the batch with this id. */
@@ -36140,8 +36215,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The notification id within the batch.")
     public notificationId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignBatchNotification>) {
@@ -36174,8 +36249,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The batch id to list notifications for. Get it from get_push_campaign_batches.")
     public batchId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignBatchNotifications>) {
@@ -36204,8 +36279,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The push campaign id to get statistics for. Get it from get_push_campaigns.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignStatistics>) {
@@ -36270,9 +36345,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id. Get it from get_push_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -36323,9 +36398,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopPushCampaignRequest>) {
@@ -36358,8 +36433,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Optional: restrict results to this batch id. Get it from get_push_campaign_batches.")
     public campaignBatchId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignMessagesRequest>) {

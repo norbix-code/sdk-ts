@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-07 19:15:14
+Date: 2026-12-09 09:51:09
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -450,9 +450,9 @@ export module CodeMashApi2 {
 
   // @DataContract
   export class SaveUser extends CodeMashRequestBase {
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description User Info */
@@ -2916,6 +2916,9 @@ export module CodeMashApi2 {
     public attachmentFileIds?: string[];
 
     // @DataMember
+    public testOfIntegrationId?: string;
+
+    // @DataMember
     public templateIsSystem: boolean;
 
     public constructor(init?: Partial<EmailCampaignDto>) {
@@ -2952,6 +2955,9 @@ export module CodeMashApi2 {
 
     // @DataMember
     public outcome?: CampaignOutcomeDto;
+
+    // @DataMember
+    public testOfIntegrationId?: string;
 
     public constructor(init?: Partial<EmailCampaignListProjection>) {
       (Object as any).assign(this, init);
@@ -5606,9 +5612,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user to block, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<BlockUserRequest>) {
@@ -5856,9 +5862,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user to delete, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteUserRequest>) {
@@ -5886,9 +5892,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user to fetch, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetUserRequest>) {
@@ -5914,9 +5920,9 @@ export module CodeMashApi2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetUsersResponse>
   {
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Include each user's effective permissions in the result. */
@@ -6002,9 +6008,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user whose preferences to fetch, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the project's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the project's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetUserPreferencesRequest>) {
@@ -6087,9 +6093,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Optional. Roles the invited user gets, by name (\"Editor\") or role id. Empty = the project's default registration role. The same rules as creating a user: an administrator may give any role, anyone else only the allowed registration roles.")
     public roles?: string[];
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<InviteUserRequest>) {
@@ -6242,6 +6248,8 @@ export module CodeMashApi2 {
   export class MapAuthToUserRequest extends CodeMashRequestBase implements IReturn<EmptyResponse> {
     public userId: string;
     public authId: string;
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<MapAuthToUserRequest>) {
@@ -6272,9 +6280,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user login to assign roles to, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description The complete new list of role names (full replacement), from get_roles. */
@@ -6315,9 +6323,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The complete new list of role ids (full replacement), from get_roles. Empty/omitted clears all roles.")
     public roles?: string[];
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<SetContactRolesRequest>) {
@@ -6560,9 +6568,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Id of the user to unblock, from get_users.", IsRequired=true)
     public id: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<UnblockUserRequest>) {
@@ -6660,9 +6668,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Tags blocked for this user, keyed by delivery channel (Email, Sms, Push) or by communication channel (Marketing, Transactional) — a communication-channel key blocks the tag on every delivery channel. Full replacement.")
     public blockedTags?: { [index: string]: HashSet<string> };
 
-    /** @description Database integration id. Optional — defaults to the project's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the project's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<UpdateUserPreferencesRequest>) {
@@ -6693,9 +6701,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The one-time token from the verification link (the part after #token=).", IsRequired=true)
     public token: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<VerifyEmailAddressRequest>) {
@@ -6726,9 +6734,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The e-mail address the user signed up with.", IsRequired=true)
     public email: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<ResendEmailAddressVerificationRequest>) {
@@ -6764,9 +6772,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The new password. Validated against the project's complexity policy.", IsRequired=true)
     public newPassword: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<ChangePasswordRequest>) {
@@ -6830,9 +6838,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The new password. Validated against the project's complexity policy.", IsRequired=true)
     public newPassword: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<ConfirmPasswordResetRequest>) {
@@ -7307,7 +7315,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The taxonomy: its name (slug or title; URL-encode spaces) or its id (txn_…).", IsRequired=true)
     public taxonomyName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<FindMergedTermTreeRequest>) {
@@ -7341,7 +7351,9 @@ export module CodeMashApi2 {
     // @DataMember
     public includeTerms: boolean;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<FindTaxonomyTreeRequest>) {
@@ -7377,7 +7389,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The taxonomy: its name (slug or title; URL-encode spaces) or its id (txn_…).", IsRequired=true)
     public taxonomyName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7425,7 +7439,9 @@ export module CodeMashApi2 {
     // @DataMember
     public parentId: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7473,7 +7489,9 @@ export module CodeMashApi2 {
     // @DataMember
     public depth?: number;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<FindTermTreeRequest>) {
@@ -7551,7 +7569,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7586,7 +7606,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7615,7 +7637,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7647,7 +7671,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7682,7 +7708,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteOneRequest>) {
@@ -7708,7 +7736,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7749,7 +7779,9 @@ export module CodeMashApi2 {
     // @DataMember
     public aggregateId: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7781,7 +7813,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7831,7 +7865,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7866,7 +7902,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7909,7 +7947,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7938,7 +7978,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7970,7 +8012,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -7999,7 +8043,9 @@ export module CodeMashApi2 {
     // @DataMember
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -8040,7 +8086,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     // @DataMember
@@ -9522,8 +9570,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The human user id (ct_…).", IsRequired=true)
     public userId: string;
 
-    /** @description Database integration id. Optional — defaults to the request environment's default integration. */
-    // @ApiMember(Description="Database integration id. Optional — defaults to the request environment's default integration.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetUserAiPlan>) {
@@ -10224,7 +10272,10 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The target collection (schema) name.", IsRequired=true)
     public collectionName: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
+
     /** @description The CSV delimiter used at upload time. */
     // @ApiMember(Description="The CSV delimiter used at upload time.", IsRequired=true)
     public delimiter: string;
@@ -10260,6 +10311,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteCollectionImportRequest>) {
@@ -10288,6 +10341,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The import id (imp_…).", IsRequired=true)
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetCollectionImport>) {
@@ -10312,6 +10367,8 @@ export module CodeMashApi2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetCollectionImportsResponse>
   {
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetCollectionImports>) {
@@ -10401,7 +10458,9 @@ export module CodeMashApi2 {
     // @DataMember
     public campaign: EmailCampaignRequest;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional. true sends the campaign now (or at a campaignTime sooner than the review window). Without it, a campaign created by an AI tool must be scheduled at least 24 hours ahead for role-based / all-users / collection audiences and at least 1 hour ahead for direct recipient lists, or it is rejected with CM-ERRORS-CAMPAIGNS-017. Set it only when the user explicitly asked to send now. */
@@ -10435,7 +10494,9 @@ export module CodeMashApi2 {
     // @DataMember
     public id: string;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteEmailCampaignRequest>) {
@@ -10464,8 +10525,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaign>) {
@@ -10490,8 +10551,8 @@ export module CodeMashApi2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetEmailCampaignsResponse>
   {
-    /** @description Optional. When omitted, the project's default database integration is used (resolved server-side from the project state). */
-    // @ApiMember(Description="Optional. When omitted, the project's default database integration is used (resolved server-side from the project state).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: return only the campaign with this id. */
@@ -10540,8 +10601,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The email campaign id to list batches for. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional batch id to filter to a single batch. Get it from a prior call to this tool. */
@@ -10586,8 +10647,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The notification id within the batch. Get it from get_email_campaign_batch_notifications.", IsRequired=true)
     public notificationId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignBatchNotification>) {
@@ -10620,8 +10681,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign batch id to list notifications for. Get it from get_email_campaign_batches.", IsRequired=true)
     public batchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignBatchNotifications>) {
@@ -10650,8 +10711,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The email campaign id to get statistics for. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignStatistics>) {
@@ -10716,9 +10777,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id. Get it from get_email_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -10769,9 +10830,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopEmailCampaignRequest>) {
@@ -10804,8 +10865,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign batch id to list messages for. Get it from get_email_campaign_batches.", IsRequired=true)
     public campaignBatchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetEmailCampaignMessagesRequest>) {
@@ -10833,9 +10894,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="SMS template id to send — pick one with get_sms_templates. Never invent it.")
     public templateId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description SMS provider integration id the campaign sends through — pick one with get_sms_integrations (the project default unless the user named another). Required; never invent it. */
@@ -10907,8 +10968,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id to delete. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeleteSmsCampaign>) {
@@ -10937,8 +10998,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaign>) {
@@ -10963,8 +11024,8 @@ export module CodeMashApi2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetSmsCampaignsResponse>
   {
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: return only the campaign with this id. */
@@ -11009,8 +11070,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.")
     public id?: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatches>) {
@@ -11047,8 +11108,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The notification id. Get it from get_sms_campaign_batch_notifications.", IsRequired=true)
     public notificationId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatchNotification>) {
@@ -11081,8 +11142,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign batch id. Get it from get_sms_campaign_batches.", IsRequired=true)
     public batchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignBatchNotifications>) {
@@ -11111,8 +11172,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignStatistics>) {
@@ -11177,9 +11238,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id. Get it from get_sms_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -11228,8 +11289,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopSmsCampaignRequest>) {
@@ -11262,8 +11323,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign batch id. Get it from get_sms_campaign_batches.", IsRequired=true)
     public campaignBatchId: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetSmsCampaignMessagesRequest>) {
@@ -11294,9 +11355,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The audience, in the same shape as CreatePushCampaignRequest.campaign. Template and send options are ignored.")
     public campaign: PushCampaignRequest;
 
-    /** @description Optional. When omitted, the default database integration for the request's environment is used. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. When omitted, the default database integration for the request's environment is used.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignAudienceCountRequest>) {
@@ -11325,7 +11386,9 @@ export module CodeMashApi2 {
     // @DataMember
     public campaign: PushCampaignRequest;
 
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional. true sends the campaign now (or at a campaignTime sooner than the review window). Without it, a campaign created by an AI tool must be scheduled at least 24 hours ahead for role-based / all-users / collection audiences and at least 1 hour ahead for direct recipient lists, or it is rejected with CM-ERRORS-CAMPAIGNS-017. Set it only when the user explicitly asked to send now. */
@@ -11361,9 +11424,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The push campaign id to delete. Get it from get_push_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<DeletePushCampaignRequest>) {
@@ -11392,8 +11455,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaign>) {
@@ -11418,8 +11481,8 @@ export module CodeMashApi2 {
     extends CodeMashListPaginationRequestBase
     implements IReturn<GetPushCampaignsResponse>
   {
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: only campaigns built on this push template id. */
@@ -11460,8 +11523,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The push campaign id to list batches for. Get it from get_push_campaigns.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Optional: only return the batch with this id. */
@@ -11502,8 +11565,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The notification id within the batch.")
     public notificationId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignBatchNotification>) {
@@ -11536,8 +11599,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The batch id to list notifications for. Get it from get_push_campaign_batches.")
     public batchId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignBatchNotifications>) {
@@ -11566,8 +11629,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The push campaign id to get statistics for. Get it from get_push_campaigns.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignStatistics>) {
@@ -11632,9 +11695,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id. Get it from get_push_campaigns.", IsRequired=true)
     public id: string;
 
-    /** @description Optional. Omit to use the project default database integration (resolved per environment). */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional. Omit to use the project default database integration (resolved per environment).")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     /** @description Your key for this request, at most 64 characters. The same key again returns the first answer and sends nothing; the same key with another body is refused (409). */
@@ -11685,9 +11748,9 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The campaign id to stop.")
     public id: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
     // @DataMember
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<StopPushCampaignRequest>) {
@@ -11720,8 +11783,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="Optional: restrict results to this batch id. Get it from get_push_campaign_batches.")
     public campaignBatchId: string;
 
-    /** @description Optional database integration id; omit to use the project's default. */
-    // @ApiMember(Description="Optional database integration id; omit to use the project's default.")
+    /** @description Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one. */
+    // @ApiMember(Description="Optional. Leave it out to use the default database integration of the request's environment. Send an id (`int_…`) only to use another one.")
     public databaseIntegrationId?: string;
 
     public constructor(init?: Partial<GetPushCampaignMessagesRequest>) {
