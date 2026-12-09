@@ -715,6 +715,15 @@ export module CodeMashApi2 {
     }
   }
 
+  export class FileCopyDto {
+    public file: FileResourceRefDto;
+    public variant: string;
+
+    public constructor(init?: Partial<FileCopyDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class ImportColumnMappingDto {
     // @DataMember
     public csvColumnIndex: number;
@@ -4264,6 +4273,15 @@ export module CodeMashApi2 {
     public publicUrl?: string;
 
     public constructor(init?: Partial<GetFileByIdResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class GetFileCopiesResponse extends ResponseBase {
+    public copies?: FileCopyDto[];
+
+    public constructor(init?: Partial<GetFileCopiesResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -8321,6 +8339,36 @@ export module CodeMashApi2 {
     }
     public createResponse() {
       return new GetFileByIdResponse();
+    }
+  }
+
+  /** @description Files */
+  // @Route("/{version}/files/{filesIntegrationId}/by-id/{id}/copies", "GET")
+  // @Api(Description="Files")
+  // @DataContract
+  export class GetFileCopiesRequest
+    extends CodeMashRequestBase
+    implements IReturn<GetFileCopiesResponse>
+  {
+    // @DataMember
+    public filesIntegrationId: string;
+
+    /** @description The original's file id — nbfl_…, or its bare UUID. */
+    // @DataMember
+    public id: string;
+
+    public constructor(init?: Partial<GetFileCopiesRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetFileCopiesRequest';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetFileCopiesResponse();
     }
   }
 

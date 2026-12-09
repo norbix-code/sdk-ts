@@ -8,28 +8,29 @@ Accessed as `norbix.api.files` on the [`Norbix`](../../README.md#authentication)
 
 ## Endpoints
 
-| Method                                      | Verb     | Path                                               | Scope     |
-| ------------------------------------------- | -------- | -------------------------------------------------- | --------- |
-| [`commitUpload`](#commitupload)             | `POST`   | `/{version}/files/{filesIntegrationId}/commit`     | `project` |
-| [`getFileContent`](#getfilecontent)         | `GET`    | `/{version}/files/{filesIntegrationId}/content`    | `project` |
-| [`putFileContent`](#putfilecontent)         | `PUT`    | `/{version}/files/{filesIntegrationId}/content`    | `project` |
-| [`deleteFileApi`](#deletefileapi)           | `DELETE` | `/{version}/files/{filesIntegrationId}`            | `project` |
-| [`deleteManyFilesApi`](#deletemanyfilesapi) | `DELETE` | `/{version}/files/{filesIntegrationId}/bulk`       | `project` |
-| [`downloadFileApi`](#downloadfileapi)       | `GET`    | `/{version}/files/{filesIntegrationId}/download`   | `project` |
-| [`getFileById`](#getfilebyid)               | `GET`    | `/{version}/files/{filesIntegrationId}/by-id/{id}` | `project` |
-| [`getFileInfo`](#getfileinfo)               | `GET`    | `/{version}/files/{filesIntegrationId}/info`       | `project` |
-| [`getSignedUrl`](#getsignedurl)             | `GET`    | `/{version}/files/{filesIntegrationId}/sign`       | `project` |
-| [`listFiles`](#listfiles)                   | `GET`    | `/{version}/files/{filesIntegrationId}`            | `project` |
-| [`getPublicFile`](#getpublicfile)           | `GET`    | `/{version}/files/public/{PublicId}/{Name*}`       | `project` |
-| [`registerFiles`](#registerfiles)           | `POST`   | `/{version}/files/{filesIntegrationId}/register`   | `project` |
-| [`requestUploadUrl`](#requestuploadurl)     | `POST`   | `/{version}/files/{filesIntegrationId}/upload-url` | `project` |
-| [`useFile`](#usefile)                       | `POST`   | `/{version}/files/{filesIntegrationId}/use`        | `project` |
-| [`makeFilePrivate`](#makefileprivate)       | `POST`   | `/{version}/files/item/private`                    | `project` |
-| [`makeFilePublic`](#makefilepublic)         | `POST`   | `/{version}/files/item/public`                     | `project` |
-| [`makeFolderPrivate`](#makefolderprivate)   | `POST`   | `/{version}/files/folder/private`                  | `project` |
-| [`makeFolderPublic`](#makefolderpublic)     | `POST`   | `/{version}/files/folder/public`                   | `project` |
-| [`getFile`](#getfile)                       | `GET`    | `/{version}/files/item`                            | `project` |
-| [`getFolderFiles`](#getfolderfiles)         | `GET`    | `/{version}/files/folder`                          | `project` |
+| Method                                      | Verb     | Path                                                      | Scope     |
+| ------------------------------------------- | -------- | --------------------------------------------------------- | --------- |
+| [`commitUpload`](#commitupload)             | `POST`   | `/{version}/files/{filesIntegrationId}/commit`            | `project` |
+| [`getFileContent`](#getfilecontent)         | `GET`    | `/{version}/files/{filesIntegrationId}/content`           | `project` |
+| [`putFileContent`](#putfilecontent)         | `PUT`    | `/{version}/files/{filesIntegrationId}/content`           | `project` |
+| [`deleteFileApi`](#deletefileapi)           | `DELETE` | `/{version}/files/{filesIntegrationId}`                   | `project` |
+| [`deleteManyFilesApi`](#deletemanyfilesapi) | `DELETE` | `/{version}/files/{filesIntegrationId}/bulk`              | `project` |
+| [`downloadFileApi`](#downloadfileapi)       | `GET`    | `/{version}/files/{filesIntegrationId}/download`          | `project` |
+| [`getFileById`](#getfilebyid)               | `GET`    | `/{version}/files/{filesIntegrationId}/by-id/{id}`        | `project` |
+| [`getFileCopies`](#getfilecopies)           | `GET`    | `/{version}/files/{filesIntegrationId}/by-id/{id}/copies` | `project` |
+| [`getFileInfo`](#getfileinfo)               | `GET`    | `/{version}/files/{filesIntegrationId}/info`              | `project` |
+| [`getSignedUrl`](#getsignedurl)             | `GET`    | `/{version}/files/{filesIntegrationId}/sign`              | `project` |
+| [`listFiles`](#listfiles)                   | `GET`    | `/{version}/files/{filesIntegrationId}`                   | `project` |
+| [`getPublicFile`](#getpublicfile)           | `GET`    | `/{version}/files/public/{PublicId}/{Name*}`              | `project` |
+| [`registerFiles`](#registerfiles)           | `POST`   | `/{version}/files/{filesIntegrationId}/register`          | `project` |
+| [`requestUploadUrl`](#requestuploadurl)     | `POST`   | `/{version}/files/{filesIntegrationId}/upload-url`        | `project` |
+| [`useFile`](#usefile)                       | `POST`   | `/{version}/files/{filesIntegrationId}/use`               | `project` |
+| [`makeFilePrivate`](#makefileprivate)       | `POST`   | `/{version}/files/item/private`                           | `project` |
+| [`makeFilePublic`](#makefilepublic)         | `POST`   | `/{version}/files/item/public`                            | `project` |
+| [`makeFolderPrivate`](#makefolderprivate)   | `POST`   | `/{version}/files/folder/private`                         | `project` |
+| [`makeFolderPublic`](#makefolderpublic)     | `POST`   | `/{version}/files/folder/public`                          | `project` |
+| [`getFile`](#getfile)                       | `GET`    | `/{version}/files/item`                                   | `project` |
+| [`getFolderFiles`](#getfolderfiles)         | `GET`    | `/{version}/files/folder`                                 | `project` |
 
 ## Reference
 
@@ -185,6 +186,30 @@ const result = await norbix.api.files.getFileById({
   // Other fields: see CodeMash type for the full request shape.
 });
 // → typed as CodeMashApi2.GetFileByIdResponse
+```
+
+[↑ Top](#endpoints)
+
+### getFileCopies
+
+`GET` `/{version}/files/{filesIntegrationId}/by-id/{id}/copies`
+
+Lists the copies Norbix made of a file — the resized pictures of `images.resize` — each with its file (id, path, size) and `variant` (for example `medium`). Read-only: deleting the file deletes its copies.
+
+**Request DTO**: `CodeMashApi2.GetFileCopiesRequest`
+**Response**: `CodeMashApi2.GetFileCopiesResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.api.files.getFileCopies({
+  filesIntegrationId: 'filesIntegrationId-here',
+  id: 'id-here',
+  // Other fields: see CodeMash type for the full request shape.
+});
+// → typed as CodeMashApi2.GetFileCopiesResponse
 ```
 
 [↑ Top](#endpoints)

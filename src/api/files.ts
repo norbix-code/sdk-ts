@@ -6,7 +6,7 @@ import type { CodeMashApi2 } from '../types/api2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: files
- * Endpoints: 20
+ * Endpoints: 21
  */
 export class FilesModule {
   constructor(private readonly transport: Transport) {}
@@ -138,6 +138,25 @@ export class FilesModule {
     return this.transport.send<CodeMashApi2.GetFileByIdResponse>({
       target: 'api',
       path: '/{version}/files/{filesIntegrationId}/by-id/{id}',
+      method: 'GET',
+      request,
+      pathParams: ['filesIntegrationId', 'id'],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/files/{filesIntegrationId}/by-id/{id}/copies
+   * Request DTO: GetFileCopiesRequest
+   */
+  getFileCopies = (
+    request: Partial<CodeMashApi2.GetFileCopiesRequest> = {} as Partial<CodeMashApi2.GetFileCopiesRequest>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashApi2.GetFileCopiesResponse> => {
+    return this.transport.send<CodeMashApi2.GetFileCopiesResponse>({
+      target: 'api',
+      path: '/{version}/files/{filesIntegrationId}/by-id/{id}/copies',
       method: 'GET',
       request,
       pathParams: ['filesIntegrationId', 'id'],

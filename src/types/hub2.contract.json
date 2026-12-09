@@ -1183,6 +1183,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "GetFileCopies": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "GetFilesIntegration": {
     "requiresAuth": true,
     "returnsBytes": false

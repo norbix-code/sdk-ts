@@ -6,7 +6,7 @@ import type { CodeMashHub2 } from '../types/hub2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: files
- * Endpoints: 24
+ * Endpoints: 25
  */
 export class FilesModule {
   constructor(private readonly transport: Transport) {}
@@ -326,6 +326,25 @@ export class FilesModule {
     return this.transport.send<CodeMashHub2.GetFileByIdResponse>({
       target: 'hub',
       path: '/{version}/files/item/by-id',
+      method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/files/item/by-id/copies
+   * Request DTO: GetFileCopies
+   */
+  getFileCopies = (
+    request: Partial<CodeMashHub2.GetFileCopies> = {} as Partial<CodeMashHub2.GetFileCopies>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.GetFileCopiesResponse> => {
+    return this.transport.send<CodeMashHub2.GetFileCopiesResponse>({
+      target: 'hub',
+      path: '/{version}/files/item/by-id/copies',
       method: 'GET',
       request,
       pathParams: [],

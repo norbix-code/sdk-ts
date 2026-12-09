@@ -2133,6 +2133,15 @@ export module CodeMashHub2 {
     }
   }
 
+  export class FileCopyDto {
+    public file: FileResourceRefDto;
+    public variant: string;
+
+    public constructor(init?: Partial<FileCopyDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
   // @DataContract
   export class EmailMessageContentDto implements IHasRazorTemplateCode {
     // @DataMember
@@ -17011,6 +17020,15 @@ export module CodeMashHub2 {
     }
   }
 
+  export class GetFileCopiesResponse extends ResponseBase {
+    public copies?: FileCopyDto[];
+
+    public constructor(init?: Partial<GetFileCopiesResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class GetNotificationModuleDisableDependenciesResponse extends ResponseBase {
     public dependencies?: NotificationModuleDisableDependenciesDto;
 
@@ -27712,6 +27730,31 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new GetFileByIdResponse();
+    }
+  }
+
+  // @Route("/{version}/files/item/by-id/copies", "GET")
+  export class GetFileCopies extends CodeMashRequestBase implements IReturn<GetFileCopiesResponse> {
+    /** @description The files integration id the file is in, from get_files_integrations. */
+    // @ApiMember(Description="The files integration id the file is in, from get_files_integrations.", IsRequired=true)
+    public filesIntegrationId: string;
+
+    /** @description The file id — nbfl_… as the Files endpoints return it, or its bare UUID. */
+    // @ApiMember(Description="The file id — nbfl_… as the Files endpoints return it, or its bare UUID.", IsRequired=true)
+    public id: string;
+
+    public constructor(init?: Partial<GetFileCopies>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetFileCopies';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetFileCopiesResponse();
     }
   }
 

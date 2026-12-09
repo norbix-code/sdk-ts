@@ -307,6 +307,10 @@
     "requiresAuth": false,
     "returnsBytes": true
   },
+  "GetFileCopiesRequest": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "GetFileInfoRequest": {
     "requiresAuth": true,
     "returnsBytes": false
