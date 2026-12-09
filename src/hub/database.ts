@@ -1,42 +1,12 @@
-import { NorbixError, NorbixTimeoutError } from '../client/errors.js'; // @hand-written
 import type { RequestOverrideOptions, Transport } from '../client/transport.js';
 import type { CodeMashHub2 } from '../types/hub2.dtos.js';
-
-// @hand-written:begin top
-/** Export states after which `waitForExport` stops reading: finished or failed. */
-export const COLLECTION_EXPORT_SETTLED_STATUSES: readonly string[] = ['Completed', 'Failed'];
-
-export interface WaitForCollectionExportOptions {
-  /** Give up after this many milliseconds (default 300 000). */
-  timeoutMs?: number;
-  /** Time between two reads of the run (default 1 500 ms). */
-  pollMs?: number;
-  /** Leave it out to use the default database integration of the environment. */
-  databaseIntegrationId?: string;
-  /** Called with every read of the run (status, totalExported). */
-  onProgress?: (run: CodeMashHub2.CollectionExportDto) => void;
-}
-
-export interface ExportRecordsOptions extends WaitForCollectionExportOptions {
-  /** `csv` (default) or `json`. */
-  format?: 'csv' | 'json';
-  /** MongoDB extended-JSON filter, as a string or a plain object. Left out: every record. */
-  filter?: string | Record<string, unknown>;
-  /** Only this contact's records (`ct_…`). */
-  contactId?: string;
-  /** Only records saved with this schema version. */
-  schemaVersion?: number;
-}
-
-const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
-// @hand-written:end
 
 /**
  * Auto-generated. Do not edit by hand — run `npm run generate-endpoints`
  * to refresh this file from the DTO definitions.
  *
  * Group: database
- * Endpoints: 78
+ * Endpoints: 74
  */
 export class DatabaseModule {
   constructor(private readonly transport: Transport) {}
@@ -1315,82 +1285,6 @@ export class DatabaseModule {
   };
 
   /**
-   * POST /{version}/database/collections/{collectionName}/exports
-   * Request DTO: CreateCollectionExport
-   */
-  createCollectionExport = (
-    request: Partial<CodeMashHub2.CreateCollectionExport> = {} as Partial<CodeMashHub2.CreateCollectionExport>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.IdResponse> => {
-    return this.transport.send<CodeMashHub2.IdResponse>({
-      target: 'hub',
-      path: '/{version}/database/collections/{collectionName}/exports',
-      method: 'POST',
-      request,
-      pathParams: ['collectionName'],
-      scope: 'project',
-      ...options,
-    });
-  };
-
-  /**
-   * DELETE /{version}/database/collections/{collectionName}/exports/{id}
-   * Request DTO: DeleteCollectionExport
-   */
-  deleteCollectionExport = (
-    request: Partial<CodeMashHub2.DeleteCollectionExport> = {} as Partial<CodeMashHub2.DeleteCollectionExport>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.EmptyResponse> => {
-    return this.transport.send<CodeMashHub2.EmptyResponse>({
-      target: 'hub',
-      path: '/{version}/database/collections/{collectionName}/exports/{id}',
-      method: 'DELETE',
-      request,
-      pathParams: ['collectionName', 'id'],
-      scope: 'project',
-      ...options,
-    });
-  };
-
-  /**
-   * GET /{version}/database/collections/{collectionName}/exports/{id}
-   * Request DTO: GetCollectionExport
-   */
-  getCollectionExport = (
-    request: Partial<CodeMashHub2.GetCollectionExport> = {} as Partial<CodeMashHub2.GetCollectionExport>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.GetCollectionExportResponse> => {
-    return this.transport.send<CodeMashHub2.GetCollectionExportResponse>({
-      target: 'hub',
-      path: '/{version}/database/collections/{collectionName}/exports/{id}',
-      method: 'GET',
-      request,
-      pathParams: ['collectionName', 'id'],
-      scope: 'project',
-      ...options,
-    });
-  };
-
-  /**
-   * GET /{version}/database/collections/{collectionName}/exports
-   * Request DTO: GetCollectionExports
-   */
-  getCollectionExports = (
-    request: Partial<CodeMashHub2.GetCollectionExports> = {} as Partial<CodeMashHub2.GetCollectionExports>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.GetCollectionExportsResponse> => {
-    return this.transport.send<CodeMashHub2.GetCollectionExportsResponse>({
-      target: 'hub',
-      path: '/{version}/database/collections/{collectionName}/exports',
-      method: 'GET',
-      request,
-      pathParams: ['collectionName'],
-      scope: 'project',
-      ...options,
-    });
-  };
-
-  /**
    * POST /{version}/database/imports
    * Request DTO: CreateCollectionImport
    */
@@ -1503,102 +1397,4 @@ export class DatabaseModule {
       ...options,
     });
   };
-
-  // @hand-written:begin
-  /**
-   * Hand-written helper (not from `generate-endpoints`; the generator keeps
-   * the `@hand-written` block when it regenerates this module).
-   *
-   * Reads an export run (`GET …/collections/{collectionName}/exports/{id}`)
-   * until it is `Completed` or `Failed`, and returns that last read. Only
-   * this single read of a `Completed` run carries `downloadUrl` (a plain
-   * HTTPS link, no auth header, valid 15 minutes). A `Failed` run is
-   * returned too: check `status` and `failureReason`. Throws
-   * `NorbixTimeoutError` (`raw` = the last run read) when `timeoutMs`
-   * passes first. `onProgress` gets every read, for `totalExported`.
-   */
-  waitForExport = async (
-    collectionName: string,
-    id: string,
-    opts: WaitForCollectionExportOptions = {},
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.CollectionExportDto> => {
-    const timeoutMs = opts.timeoutMs ?? 300_000;
-    const pollMs = opts.pollMs ?? 1_500;
-    const deadline = Date.now() + timeoutMs;
-    for (;;) {
-      const response = await this.getCollectionExport(
-        { collectionName, id, databaseIntegrationId: opts.databaseIntegrationId },
-        options,
-      );
-      const run = response.result;
-      if (!run) {
-        throw new NorbixError({
-          message: `export ${id}: the answer has no export`,
-          status: 200,
-          raw: response,
-        });
-      }
-      opts.onProgress?.(run);
-      if (COLLECTION_EXPORT_SETTLED_STATUSES.includes(run.status)) return run;
-      const left = deadline - Date.now();
-      if (left <= 0) {
-        throw new NorbixTimeoutError({
-          message: `export ${id} is still ${run.status} after ${timeoutMs} ms`,
-          raw: run,
-        });
-      }
-      await sleep(Math.min(pollMs, left));
-    }
-  };
-
-  /**
-   * Hand-written helper. Exports a collection's records into the project's
-   * Files as one CSV (default) or JSON file and waits for it:
-   * `createCollectionExport`, then `waitForExport`. Returns the finished run
-   * — `downloadUrl` when `Completed`, `failureReason` when `Failed`.
-   *
-   * `filter` is MongoDB extended JSON, as a string or a plain object (sent
-   * as its JSON); left out, every record is exported. Needs `database:read`
-   * (or `database:readOwn`: then only the caller's own records, `scope:
-   * 'own'`) and the Files module with a default Files integration.
-   *
-   * ```ts
-   * const run = await norbix.hub.database.exportRecords('orders', {
-   *   format: 'csv',
-   *   filter: { status: 'paid' },
-   * });
-   * if (run.status === 'Completed') console.log(run.downloadUrl);
-   * ```
-   */
-  exportRecords = async (
-    collectionName: string,
-    opts: ExportRecordsOptions = {},
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.CollectionExportDto> => {
-    const created = await this.createCollectionExport(
-      {
-        collectionName,
-        format: opts.format,
-        filter:
-          opts.filter === undefined || typeof opts.filter === 'string'
-            ? opts.filter
-            : JSON.stringify(opts.filter),
-        contactId: opts.contactId,
-        schemaVersion: opts.schemaVersion,
-        databaseIntegrationId: opts.databaseIntegrationId,
-      },
-      options,
-    );
-    const id = created.id;
-    if (!id) {
-      throw new NorbixError({
-        message: `export of ${collectionName}: the answer has no export id`,
-        status: 200,
-        raw: created,
-      });
-    }
-    return this.waitForExport(collectionName, id, opts, options);
-  };
-  // @hand-written:end
 }
