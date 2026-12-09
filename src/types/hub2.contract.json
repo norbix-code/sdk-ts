@@ -231,10 +231,6 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
-  "CreateCollectionExport": {
-    "requiresAuth": true,
-    "returnsBytes": false
-  },
   "CreateCollectionImport": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -332,10 +328,6 @@
     "returnsBytes": false
   },
   "DeleteCodeWorkflow": {
-    "requiresAuth": true,
-    "returnsBytes": false
-  },
-  "DeleteCollectionExport": {
     "requiresAuth": true,
     "returnsBytes": false
   },
@@ -980,14 +972,6 @@
     "returnsBytes": false
   },
   "GetCodeWorkflows": {
-    "requiresAuth": true,
-    "returnsBytes": false
-  },
-  "GetCollectionExport": {
-    "requiresAuth": true,
-    "returnsBytes": false
-  },
-  "GetCollectionExports": {
     "requiresAuth": true,
     "returnsBytes": false
   },

@@ -77,10 +77,6 @@ Accessed as `norbix.hub.database` on the [`Norbix`](../../README.md#authenticati
 | [`getDatabaseAggregates`](#getdatabaseaggregates)                       | `GET`    | `/{version}/database/aggregates`                                                    | `project` |
 | [`saveDatabaseAggregate`](#savedatabaseaggregate)                       | `POST`   | `/{version}/database/aggregates`                                                    | `project` |
 | [`testDatabaseAggregate`](#testdatabaseaggregate)                       | `POST`   | `/{version}/database/aggregates/test`                                               | `project` |
-| [`createCollectionExport`](#createcollectionexport)                     | `POST`   | `/{version}/database/collections/{collectionName}/exports`                          | `project` |
-| [`deleteCollectionExport`](#deletecollectionexport)                     | `DELETE` | `/{version}/database/collections/{collectionName}/exports/{id}`                     | `project` |
-| [`getCollectionExport`](#getcollectionexport)                           | `GET`    | `/{version}/database/collections/{collectionName}/exports/{id}`                     | `project` |
-| [`getCollectionExports`](#getcollectionexports)                         | `GET`    | `/{version}/database/collections/{collectionName}/exports`                          | `project` |
 | [`createCollectionImport`](#createcollectionimport)                     | `POST`   | `/{version}/database/imports`                                                       | `project` |
 | [`deleteCollectionImport`](#deletecollectionimport)                     | `DELETE` | `/{version}/database/imports/{Id}`                                                  | `project` |
 | [`getCollectionImport`](#getcollectionimport)                           | `GET`    | `/{version}/database/imports/{Id}`                                                  | `project` |
@@ -1607,100 +1603,6 @@ const result = await norbix.hub.database.testDatabaseAggregate({
 
 [↑ Top](#endpoints)
 
-### createCollectionExport
-
-`POST` `/{version}/database/collections/{collectionName}/exports`
-
-Create a new item.
-
-**Request DTO**: `CodeMashHub2.CreateCollectionExport`
-**Response**: `CodeMashHub2.IdResponse`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.hub.database.createCollectionExport({
-  collectionName: 'collectionName-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashHub2.IdResponse
-```
-
-[↑ Top](#endpoints)
-
-### deleteCollectionExport
-
-`DELETE` `/{version}/database/collections/{collectionName}/exports/{id}`
-
-Delete an item.
-
-**Request DTO**: `CodeMashHub2.DeleteCollectionExport`
-**Response**: `CodeMashHub2.EmptyResponse`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.hub.database.deleteCollectionExport({
-  collectionName: 'collectionName-here',
-  id: 'id-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashHub2.EmptyResponse
-```
-
-[↑ Top](#endpoints)
-
-### getCollectionExport
-
-`GET` `/{version}/database/collections/{collectionName}/exports/{id}`
-
-Fetch a single item by ID.
-
-**Request DTO**: `CodeMashHub2.GetCollectionExport`
-**Response**: `CodeMashHub2.GetCollectionExportResponse`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.hub.database.getCollectionExport({
-  collectionName: 'collectionName-here',
-  id: 'id-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashHub2.GetCollectionExportResponse
-```
-
-[↑ Top](#endpoints)
-
-### getCollectionExports
-
-`GET` `/{version}/database/collections/{collectionName}/exports`
-
-Fetch a single item by ID.
-
-**Request DTO**: `CodeMashHub2.GetCollectionExports`
-**Response**: `CodeMashHub2.GetCollectionExportsResponse`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.hub.database.getCollectionExports({
-  collectionName: 'collectionName-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashHub2.GetCollectionExportsResponse
-```
-
-[↑ Top](#endpoints)
-
 ### createCollectionImport
 
 `POST` `/{version}/database/imports`
@@ -1830,35 +1732,3 @@ const result = await norbix.hub.database.analyzeImportFile({
 ```
 
 [↑ Top](#endpoints)
-
-<!-- @hand-written:begin -->
-
-## Export a list (CSV or JSON)
-
-The four `…CollectionExport…` routes above export a collection's records into the project's Files as one file, in the background. `exportRecords` (hand-written) starts the run and waits for it: it reads `GET /{version}/database/collections/{collectionName}/exports/{id}` every `pollMs` (default 1 500) until the run is `Completed` or `Failed`, and returns that last read. Only this single read of a `Completed` run carries `downloadUrl` — a plain HTTPS link (no auth header) that works for 15 minutes. A `Failed` run is returned, not thrown: check `status` and `failureReason`. After `timeoutMs` (default 300 000) it throws `NorbixTimeoutError` (`raw` = the last run). `waitForExport(collectionName, id, opts)` is the waiting half alone, for a run you started earlier.
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const run = await norbix.hub.database.exportRecords('orders', {
-  format: 'csv', // or 'json'; csv is the default
-  filter: { status: 'paid' }, // MongoDB extended JSON, a string or an object; left out = every record
-  onProgress: (r) => console.log(r.status, r.totalExported),
-});
-if (run.status === 'Completed') {
-  const file = await fetch(run.downloadUrl!); // no Authorization header
-  console.log(run.totalExported, run.file?.path);
-} else {
-  console.error(run.failureReason);
-}
-```
-
-- **File**: `exports/{schemaId}/{exportId}_{collection}.{csv|json}` in the default Files integration.
-- **CSV**: UTF-8 with BOM, CRLF, a header row — `_id`, the schema's fields in schema order, `_meta.createdOn`, `_meta.modifiedOn`, `_meta.responsibleUserId`. Objects and lists are JSON in the cell; text starting with `=`, `+`, `-` or `@` gets a leading `'`.
-- **JSON**: one array of records.
-- **Rights**: `database:read` on the collection, or `database:readOwn` — then only the caller's own records are written and the run says `scope: 'own'`.
-- **Errors**: `CM-ERRORS-DATABASE-EXPORT-002` unknown format, `-003` the Files module is off, `-004` no default Files integration, `-006` delete of an unfinished run, `-001` unknown run (or not yours).
-
-<!-- @hand-written:end -->
