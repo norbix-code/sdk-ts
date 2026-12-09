@@ -266,6 +266,6 @@ await norbix.hub.scheduler.saveSchedulerTask({
 });
 ```
 
-They go on the wire as `"task": {"type": "CodeFunctionalCall", "functionRef": {…}, "invocationType": "Async", "config": "…"}` and `"task": {"type": "WorkflowCall", "workflowRef": "wf_…", "payload": {"source": "scheduler"}}` (`tests/hub/scheduler-task-bodies.test.ts`). `WebhookCall` is refused on save. `getSchedulerTaskRuns({ id, take })` reads a task's latest runs (1–50, default 10), newest first; `outcome` is the string `'Fired'`, `'Failed'` or `'Skipped'`.
+They go on the wire as `"task": {"type": "CodeFunctionalCall", "functionRef": {…}, "invocationType": "Async", "config": "…"}`, `"task": {"type": "WorkflowCall", "workflowRef": "wf_…", "payload": {"source": "scheduler"}}` and `"task": {"type": "WebhookCall", "destinationId": "whd_…", "payload": {"job": "cleanup"}}` (`tests/hub/scheduler-task-bodies.test.ts`). A `WebhookCall` task POSTs the signed webhook envelope (event `scheduler.task.fired`) to one of the project's webhook destinations at every fire; each run's `answer` holds the receiver's status code and the first 500 characters of its body. `getSchedulerTaskRuns({ id, take })` reads a task's latest runs (1–50, default 10), newest first; `outcome` is the string `'Fired'`, `'Failed'` or `'Skipped'`.
 
 <!-- @hand-written:end -->

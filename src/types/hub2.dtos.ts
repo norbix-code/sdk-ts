@@ -5881,6 +5881,17 @@ export module CodeMashHub2 {
     }
   }
 
+  export class WebhookSchedulerTaskRequest extends SchedulerTaskRequest {
+    public type: SchedulerTaskType;
+    public destinationId?: string;
+    public payload?: { [index: string]: string };
+
+    public constructor(init?: Partial<WebhookSchedulerTaskRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class AwsCloudWatchLoggingIntegrationRequest extends LoggingIntegrationRequest {
     public provider: LoggingProvider;
     public region: string;
@@ -13859,7 +13870,49 @@ export module CodeMashHub2 {
     // @DataMember
     public executionIdentityIsDefault: boolean;
 
+    // @DataMember
+    public answer?: SchedulerTaskRunAnswerDto;
+
     public constructor(init?: Partial<SchedulerTaskRunDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class SchedulerTaskRunAnswerDto {
+    // @DataMember
+    public destinationId?: string;
+
+    // @DataMember
+    public statusCode?: number;
+
+    // @DataMember
+    public body?: string;
+
+    // @DataMember
+    public detail?: string;
+
+    // @DataMember
+    public try: number;
+
+    // @DataMember
+    public delivered: boolean;
+
+    // @DataMember
+    public final: boolean;
+
+    // @DataMember
+    public nextTryAtUnix?: number;
+
+    // @DataMember
+    public durationMs?: number;
+
+    // @DataMember
+    public atUtc: string;
+
+    // @DataMember
+    public atUnix: number;
+
+    public constructor(init?: Partial<SchedulerTaskRunAnswerDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -20186,6 +20239,7 @@ export module CodeMashHub2 {
     public typegen_283_CodeFunctionSchedulerTaskRequest?: CodeFunctionSchedulerTaskRequest;
     public typegen_284_MarketplaceFunctionSchedulerTaskRequest?: MarketplaceFunctionSchedulerTaskRequest;
     public typegen_309_WorkflowSchedulerTaskRequest?: WorkflowSchedulerTaskRequest;
+    public typegen_326_WebhookSchedulerTaskRequest?: WebhookSchedulerTaskRequest;
     public typegen_285_AwsCloudWatchLoggingIntegrationRequest?: AwsCloudWatchLoggingIntegrationRequest;
     public typegen_286_AwsCloudWatchLoggingIntegrationDto?: AwsCloudWatchLoggingIntegrationDto;
     public typegen_324_AzureMonitorLogsLoggingIntegrationRequest?: AzureMonitorLogsLoggingIntegrationRequest;

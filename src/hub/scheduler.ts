@@ -149,9 +149,12 @@ export type PushCampaignSchedulerTaskInput = Omit<
  * `PushCampaign`), cloud-function calls (`CodeFunctionalCall`:
  * `CodeMashHub2.CodeFunctionSchedulerTaskRequest` with `functionRef`,
  * `invocationType`, `config`, `mappedTokens`), marketplace-function calls
- * (`MarketplaceFunctionCall`) and workflow starts (`WorkflowCall`:
+ * (`MarketplaceFunctionCall`), workflow starts (`WorkflowCall`:
  * `CodeMashHub2.WorkflowSchedulerTaskRequest` with `workflowRef` and a
- * string `payload`); `WebhookCall` is refused on save. Any
+ * string `payload`) and web address calls (`WebhookCall`:
+ * `CodeMashHub2.WebhookSchedulerTaskRequest` with `destinationId`, a `whd_…`
+ * webhook destination, and a string `payload` sent as `data.payload`; each
+ * run's `answer` holds what the receiver answered). Any
  * `SchedulerTaskRequest` subclass instance (e.g.
  * `SmsCampaignSchedulerTaskRequest`) is accepted.
  */
@@ -371,7 +374,8 @@ export class SchedulerModule {
    * (hand-set): `{ type: 'EmailCampaign' | 'SmsCampaign' | 'PushCampaign',
    * campaign: { templateId, … } }`, or a generated task body such as
    * `new CodeMashHub2.CodeFunctionSchedulerTaskRequest({…})` /
-   * `new CodeMashHub2.WorkflowSchedulerTaskRequest({…})` — see
+   * `new CodeMashHub2.WorkflowSchedulerTaskRequest({…})` /
+   * `new CodeMashHub2.WebhookSchedulerTaskRequest({…})` — see
    * {@link SchedulerTaskInput}.
    *
    * The task runs as `initiatorUserId`. The save is refused with
