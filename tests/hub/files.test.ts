@@ -46,6 +46,7 @@ describe('hub.files', () => {
     expect(typeof ns['setFilesIntegrationAsDefault']).toBe('function');
     expect(typeof ns['testFilesIntegration']).toBe('function');
     expect(typeof ns['getFileById']).toBe('function');
+    expect(typeof ns['getFileCopies']).toBe('function');
     expect(typeof ns['useFile']).toBe('function');
     expect(typeof ns['makeFilePrivate']).toBe('function');
     expect(typeof ns['makeFilePublic']).toBe('function');
@@ -438,6 +439,29 @@ describe('hub.files', () => {
         Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
       >
     )['files']!['getFileById']!;
+    await fn(stub);
+    expect(mock.lastCall).toBeDefined();
+    expect(mock.lastCall?.method).toBe('GET');
+    expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
+    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
+    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
+  });
+
+  it('getFileCopies: GET /{version}/files/item/by-id/copies', async () => {
+    const stub = {};
+    const expected = expectedUrl({
+      baseUrl: 'https://hub.norbix.io',
+      path: '/{version}/files/item/by-id/copies',
+      version: 'v2',
+      stub,
+    });
+    const { norbix, mock } = makeClient({});
+    const fn = (
+      norbix.hub as unknown as Record<
+        string,
+        Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
+      >
+    )['files']!['getFileCopies']!;
     await fn(stub);
     expect(mock.lastCall).toBeDefined();
     expect(mock.lastCall?.method).toBe('GET');

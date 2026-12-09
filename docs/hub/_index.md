@@ -4,7 +4,7 @@
 
 Project & account configuration: schemas, integrations, team management, billing, observability.
 
-**636 endpoints across 26 modules.** Click a module
+**637 endpoints across 26 modules.** Click a module
 name for the full method reference and TypeScript examples.
 
 | Module                                | Endpoints | Description                                                                                                                                                          |
@@ -20,7 +20,7 @@ name for the full method reference and TypeScript examples.
 | [`diagnostics`](./diagnostics.md)     |         7 |                                                                                                                                                                      |
 | [`echo`](./echo.md)                   |         1 | Echo helpers used by the gateway smoke checks.                                                                                                                       |
 | [`email`](./email.md)                 |         2 |                                                                                                                                                                      |
-| [`files`](./files.md)                 |        24 | File storage integrations and triggers. Upload + download is in `api.database` (FileResource fields).                                                                |
+| [`files`](./files.md)                 |        25 | File storage integrations and triggers. Upload + download is in `api.database` (FileResource fields).                                                                |
 | [`integrations`](./integrations.md)   |         5 |                                                                                                                                                                      |
 | [`logs`](./logs.md)                   |        15 | Logging integrations and module on/off switches.                                                                                                                     |
 | [`membership`](./membership.md)       |        50 | Roles, policies, and user preferences (Hub side). For user CRUD and registration see `api.membership`.                                                               |

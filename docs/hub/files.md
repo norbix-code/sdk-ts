@@ -27,6 +27,7 @@ Accessed as `norbix.hub.files` on the [`Norbix`](../../README.md#authentication)
 | [`setFilesIntegrationAsDefault`](#setfilesintegrationasdefault) | `PUT`    | `/{version}/files/integrations/{Id}/default`    | `project` |
 | [`testFilesIntegration`](#testfilesintegration)                 | `POST`   | `/{version}/files/integrations/test`            | `project` |
 | [`getFileById`](#getfilebyid)                                   | `GET`    | `/{version}/files/item/by-id`                   | `project` |
+| [`getFileCopies`](#getfilecopies)                               | `GET`    | `/{version}/files/item/by-id/copies`            | `project` |
 | [`useFile`](#usefile)                                           | `POST`   | `/{version}/files/item/use`                     | `project` |
 | [`makeFilePrivate`](#makefileprivate)                           | `POST`   | `/{version}/files/item/private`                 | `project` |
 | [`makeFilePublic`](#makefilepublic)                             | `POST`   | `/{version}/files/item/public`                  | `project` |
@@ -414,6 +415,29 @@ const result = await norbix.hub.files.getFileById({
   // See CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.GetFileByIdResponse
+```
+
+[↑ Top](#endpoints)
+
+### getFileCopies
+
+`GET` `/{version}/files/item/by-id/copies`
+
+Lists the copies Norbix made of a file — the resized pictures of `images.resize` — each with its file (id, path, size) and `variant` (for example `medium`). Read-only: deleting the file deletes its copies.
+
+**Request DTO**: `CodeMashHub2.GetFileCopies`
+**Response**: `CodeMashHub2.GetFileCopiesResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const result = await norbix.hub.files.getFileCopies({
+  filesIntegrationId: 'filesIntegrationId-here',
+  id: 'id-here',
+});
+// → typed as CodeMashHub2.GetFileCopiesResponse
 ```
 
 [↑ Top](#endpoints)
