@@ -6,10 +6,29 @@ import type { CodeMashApi2 } from '../types/api2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: code
- * Endpoints: 11
+ * Endpoints: 12
  */
 export class CodeModule {
   constructor(private readonly transport: Transport) {}
+
+  /**
+   * POST /{version}/code/marketplace/functions/{FunctionViewId}/invoke
+   * Request DTO: InvokeMarketplaceFunction
+   */
+  invokeMarketplaceFunction = (
+    request: Partial<CodeMashApi2.InvokeMarketplaceFunction> = {} as Partial<CodeMashApi2.InvokeMarketplaceFunction>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashApi2.InvokeMarketplaceFunctionResponse> => {
+    return this.transport.send<CodeMashApi2.InvokeMarketplaceFunctionResponse>({
+      target: 'api',
+      path: '/{version}/code/marketplace/functions/{FunctionViewId}/invoke',
+      method: 'POST',
+      request,
+      pathParams: ['FunctionViewId'],
+      scope: 'project',
+      ...options,
+    });
+  };
 
   /**
    * POST /{version}/code/workflows/{Id}/invoke

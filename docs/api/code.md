@@ -6,21 +6,54 @@ Accessed as `norbix.api.code` on the [`Norbix`](../../README.md#authentication) 
 
 ## Endpoints
 
-| Method                                                      | Verb   | Path                                            | Scope     |
-| ----------------------------------------------------------- | ------ | ----------------------------------------------- | --------- |
-| [`invokeCodeWorkflow`](#invokecodeworkflow)                 | `POST` | `/{version}/code/workflows/{Id}/invoke`         | `project` |
-| [`getCodeWorkflowWaitingRuns`](#getcodeworkflowwaitingruns) | `GET`  | `/{version}/code/workflows/runs`                | `project` |
-| [`resumeCodeWorkflowRun`](#resumecodeworkflowrun)           | `POST` | `/{version}/code/workflows/runs/{RunId}/resume` | `project` |
-| [`openCodeWorkflowResumeLink`](#opencodeworkflowresumelink) | `GET`  | `/{version}/code/workflows/resume/{Token}`      | `project` |
-| [`useCodeWorkflowResumeLink`](#usecodeworkflowresumelink)   | `POST` | `/{version}/code/workflows/resume/{Token}`      | `project` |
-| [`getCodeWorkflowRuns`](#getcodeworkflowruns)               | `GET`  | `/{version}/code/workflows/{Id}/runs`           | `project` |
-| [`getCodeWorkflowRun`](#getcodeworkflowrun)                 | `GET`  | `/{version}/code/workflows/runs/{RunId}`        | `project` |
-| [`getCodeWorkflowRunLogs`](#getcodeworkflowrunlogs)         | `GET`  | `/{version}/code/workflows/runs/{RunId}/logs`   | `project` |
-| [`resumeCodeWorkflowRunByKey`](#resumecodeworkflowrunbykey) | `POST` | `/{version}/code/workflows/{Id}/resume`         | `project` |
-| [`retryCodeWorkflowRunStep`](#retrycodeworkflowrunstep)     | `POST` | `/{version}/code/workflows/runs/{RunId}/retry`  | `project` |
-| [`cancelCodeWorkflowRun`](#cancelcodeworkflowrun)           | `POST` | `/{version}/code/workflows/runs/{RunId}/cancel` | `project` |
+| Method                                                      | Verb   | Path                                                            | Scope     |
+| ----------------------------------------------------------- | ------ | --------------------------------------------------------------- | --------- |
+| [`invokeMarketplaceFunction`](#invokemarketplacefunction)   | `POST` | `/{version}/code/marketplace/functions/{FunctionViewId}/invoke` | `project` |
+| [`invokeCodeWorkflow`](#invokecodeworkflow)                 | `POST` | `/{version}/code/workflows/{Id}/invoke`                         | `project` |
+| [`getCodeWorkflowWaitingRuns`](#getcodeworkflowwaitingruns) | `GET`  | `/{version}/code/workflows/runs`                                | `project` |
+| [`resumeCodeWorkflowRun`](#resumecodeworkflowrun)           | `POST` | `/{version}/code/workflows/runs/{RunId}/resume`                 | `project` |
+| [`openCodeWorkflowResumeLink`](#opencodeworkflowresumelink) | `GET`  | `/{version}/code/workflows/resume/{Token}`                      | `project` |
+| [`useCodeWorkflowResumeLink`](#usecodeworkflowresumelink)   | `POST` | `/{version}/code/workflows/resume/{Token}`                      | `project` |
+| [`getCodeWorkflowRuns`](#getcodeworkflowruns)               | `GET`  | `/{version}/code/workflows/{Id}/runs`                           | `project` |
+| [`getCodeWorkflowRun`](#getcodeworkflowrun)                 | `GET`  | `/{version}/code/workflows/runs/{RunId}`                        | `project` |
+| [`getCodeWorkflowRunLogs`](#getcodeworkflowrunlogs)         | `GET`  | `/{version}/code/workflows/runs/{RunId}/logs`                   | `project` |
+| [`resumeCodeWorkflowRunByKey`](#resumecodeworkflowrunbykey) | `POST` | `/{version}/code/workflows/{Id}/resume`                         | `project` |
+| [`retryCodeWorkflowRunStep`](#retrycodeworkflowrunstep)     | `POST` | `/{version}/code/workflows/runs/{RunId}/retry`                  | `project` |
+| [`cancelCodeWorkflowRun`](#cancelcodeworkflowrun)           | `POST` | `/{version}/code/workflows/runs/{RunId}/cancel`                 | `project` |
 
 ## Reference
+
+### invokeMarketplaceFunction
+
+`POST` `/{version}/code/marketplace/functions/{FunctionViewId}/invoke`
+
+Calls an installed Marketplace function by its `func_…` id and answers in the same request. A signed-in project
+user may call it when one of their roles holds `marketplace:execute` on the function (or on its connection) — for
+example the connection's "Functions only" package. A built-in can limit how often one user calls it: over the
+limit the call fails with HTTP 429 and `CM-ERRORS-MARKETPLACE-055`.
+
+**Request DTO**: `CodeMashApi2.InvokeMarketplaceFunction`
+**Response**: `CodeMashApi2.InvokeMarketplaceFunctionResponse` — `{ isSuccess, output, vendorRequestId }`
+
+```ts
+import { Norbix, NorbixError } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+try {
+  const result = await norbix.api.code.invokeMarketplaceFunction({
+    functionViewId: 'func_…', // the function's id in this environment
+    payload: { text: 'house', target: 'lt' },
+  });
+  // result.output → { translatedText: 'namas', detectedSourceLanguage: 'en', sourceLanguage: 'en', targetLanguage: 'lt' }
+} catch (e) {
+  if (e instanceof NorbixError && e.code === 'CM-ERRORS-MARKETPLACE-055') {
+    // this user's limit: e.status === 429, e.retryAfterSeconds says when to try again
+  }
+}
+```
+
+[↑ Top](#endpoints)
 
 ### invokeCodeWorkflow
 
