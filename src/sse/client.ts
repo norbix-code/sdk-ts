@@ -11,6 +11,8 @@ import type {
 
 const DEFAULT_VERSION = 'v3';
 const DEFAULT_RECONNECT = { baseDelayMs: 500, maxDelayMs: 10_000, enabled: true };
+/** The gateway's interval when cmd.onConnect names none (ServiceStack HeartbeatInterval). */
+const DEFAULT_HEARTBEAT_MS = 5_000;
 
 /**
  * Realtime / InApp client over SSE.
@@ -18,10 +20,18 @@ const DEFAULT_RECONNECT = { baseDelayMs: 500, maxDelayMs: 10_000, enabled: true 
  * ```ts
  * const sse = norbix.sse({ channels: [inAppChannel(projectId)] });
  * sse.onInApp((env) => console.log(env.eventName, env.payload));
- * await sse.connect();
+ * await sse.connect(); // resolves once the stream is open
  * // ...
  * sse.close();
  * ```
+ *
+ * Wire format: the gateway (ServiceStack server events) sends each message
+ * as `data: <selector> <json>`, e.g. `cmd.order.new {...}` or
+ * `project:pr_x:inapp@cmd.order.new {...}`. The client reads the JSON after
+ * the selector (a bare JSON `data:` line is accepted too). It also keeps the
+ * subscription alive: the gateway drops a subscription that sends no
+ * heartbeat for 30 s, so after `cmd.onConnect` the client calls the
+ * heartbeat route at the interval the gateway asks for.
  *
  * Targeting (InApp plan §6b):
  *  - Pass `channels: [inAppChannel(projectId)]` for project/broadcast scope.
@@ -48,6 +58,10 @@ export class NorbixSseClient {
   private closed = false;
   private attempt = 0;
   private lastEventId?: string;
+  private heartbeat?: ReturnType<typeof setInterval>;
+  private subscriptionId?: string;
+  private loop?: Promise<void>;
+  private settleFirstOpen?: (err?: unknown) => void;
 
   private readonly handlers = new Set<NorbixRealtimeHandler>();
   private readonly eventHandlers = new Map<string, Set<NorbixRealtimeHandler>>();
@@ -104,19 +118,54 @@ export class NorbixSseClient {
     return this;
   }
 
-  /** Open the stream. Resolves once the first connection is established;
-   *  keeps running (with reconnect) until `close()`. Rejects — without any
-   *  retry — when the gateway refuses the subscription (401 / 403 / 404). */
-  async connect(): Promise<void> {
+  /**
+   * Open the stream. Resolves once the first connection is open; the stream
+   * then keeps running in the background (with reconnect) until `close()`.
+   * Rejects — without any retry — when the gateway refuses the subscription
+   * (401 / 403 / 404) before it opened, and with the first error when
+   * reconnect is off and the first attempt fails. `close()` before the stream
+   * opened resolves it. A refusal or failure after the stream opened never
+   * rejects: it is reported through `onError` and `onStatus`.
+   */
+  connect(): Promise<void> {
+    if (this.loop && !this.closed) {
+      // Already running: resolve with the running stream.
+      return Promise.resolve();
+    }
     this.closed = false;
-    await this.runLoop();
+    this.attempt = 0;
+    const firstOpen = new Promise<void>((resolve, reject) => {
+      this.settleFirstOpen = (err?: unknown) => {
+        this.settleFirstOpen = undefined;
+        if (err === undefined) resolve();
+        else reject(err);
+      };
+    });
+    // The loop never rejects: everything it meets is settled into firstOpen,
+    // onError or onStatus, so a later refusal cannot become an unhandled rejection.
+    this.loop = this.runLoop().catch((err) => {
+      this.errorHandler?.(err);
+    });
+    return firstOpen;
+  }
+
+  /**
+   * Resolves when the background stream stops for good: after `close()`, a
+   * refusal, or — with reconnect off — when the stream ends. Never rejects.
+   * (Before 4.94, `connect()` itself waited this long.)
+   */
+  whenStopped(): Promise<void> {
+    return this.loop ?? Promise.resolve();
   }
 
   /** Stop the stream and disable reconnect. */
   close(): void {
     this.closed = true;
+    this.stopHeartbeat();
+    this.unregister();
     this.abort?.abort();
     this.setStatus('closed');
+    this.settleFirstOpen?.();
   }
 
   /** The full stream URL including channels query. */
@@ -141,7 +190,6 @@ export class NorbixSseClient {
   }
 
   private async runLoop(): Promise<void> {
-    let firstConnectSettled = false;
     while (!this.closed) {
       this.abort = new AbortController();
       this.setStatus(this.attempt === 0 ? 'connecting' : 'reconnecting');
@@ -154,7 +202,7 @@ export class NorbixSseClient {
             onOpen: () => {
               this.attempt = 0;
               this.setStatus('open');
-              firstConnectSettled = true;
+              this.settleFirstOpen?.();
             },
             onMessage: (msg) => this.dispatch(msg),
           },
@@ -163,38 +211,98 @@ export class NorbixSseClient {
         // Stream ended cleanly (server closed). Reconnect unless closed.
       } catch (err) {
         if (this.closed) break;
-        this.errorHandler?.(err);
+        // Our own abort after a failed heartbeat is a restart, not an error.
+        if (!this.abort.signal.aborted) this.errorHandler?.(err);
         if (isRefusal(err)) {
           // The gateway said no before the stream started. Retrying would
           // only repeat the same 401 / 403 / 404 forever.
           this.closed = true;
+          this.stopHeartbeat();
           this.setStatus('refused');
-          throw err;
+          this.settleFirstOpen?.(err);
+          return;
         }
-        if (!firstConnectSettled) {
-          // Surface the very first failure to the caller of connect().
-          // Still reconnect afterwards if enabled.
-          firstConnectSettled = true;
+        if (!this.reconnect.enabled) {
+          this.settleFirstOpen?.(err);
         }
+      } finally {
+        this.stopHeartbeat();
+        this.subscriptionId = undefined;
       }
 
-      if (this.closed || !this.reconnect.enabled) break;
+      if (this.closed) break;
+      if (!this.reconnect.enabled) {
+        // Ended by itself and nothing will reopen it.
+        this.closed = true;
+        this.setStatus('closed');
+        this.settleFirstOpen?.(new Error('NorbixSseClient: the stream ended before it opened'));
+        break;
+      }
       await this.sleep(this.backoffMs());
       this.attempt += 1;
     }
   }
 
+  /** The heartbeat / unregister route of this hub for the current subscription. */
+  private subscriptionRoute(path: 'event-heartbeat' | 'event-unregister'): string | undefined {
+    if (!this.subscriptionId) return undefined;
+    // Built from hubUrl, not from the absolute URL the gateway sends, so a
+    // page that reaches the hub through a proxy path keeps working.
+    const base = this.opts.hubUrl.replace(/\/+$/, '');
+    return `${base}/${path}?id=${encodeURIComponent(this.subscriptionId)}`;
+  }
+
+  private startHeartbeat(connectArgs: Record<string, unknown>): void {
+    this.stopHeartbeat();
+    const id = connectArgs.id;
+    if (typeof id !== 'string' || id.length === 0) return;
+    this.subscriptionId = id;
+    const asked = Number(connectArgs.heartbeatIntervalMs);
+    const intervalMs = Number.isFinite(asked) && asked > 0 ? asked : DEFAULT_HEARTBEAT_MS;
+    const abort = this.abort;
+    this.heartbeat = setInterval(() => {
+      const url = this.subscriptionRoute('event-heartbeat');
+      if (!url) return;
+      this.fetchImpl(url, { method: 'POST', headers: this.headers() }).then(
+        (res) => {
+          // The gateway no longer knows this subscription: open a new one.
+          if (!res.ok) abort?.abort();
+        },
+        () => {
+          /* a missed heartbeat is retried at the next tick */
+        },
+      );
+    }, intervalMs);
+    // Never keep a Node process alive just for heartbeats.
+    (this.heartbeat as { unref?: () => void }).unref?.();
+  }
+
+  private stopHeartbeat(): void {
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    this.heartbeat = undefined;
+  }
+
+  private unregister(): void {
+    const url = this.subscriptionRoute('event-unregister');
+    this.subscriptionId = undefined;
+    if (!url) return;
+    this.fetchImpl(url, { method: 'POST', headers: this.headers() }).catch(() => {
+      /* best effort: the gateway drops an idle subscription anyway */
+    });
+  }
+
   private dispatch(msg: SseMessage): void {
     if (msg.id) this.lastEventId = msg.id;
 
-    // ServiceStack selector is "cmd.<eventName>"; data is the JSON envelope.
-    // Heartbeats / subscription notices that aren't our envelope are skipped.
-    let envelope: NorbixRealtimeEnvelope;
-    try {
-      envelope = JSON.parse(msg.data) as NorbixRealtimeEnvelope;
-    } catch {
-      return; // not a JSON envelope (e.g. ServiceStack control frame)
+    const frame = parseFrame(msg);
+    if (!frame) return; // not a JSON message (e.g. a control frame)
+
+    if (frame.command === 'onConnect') {
+      this.startHeartbeat(frame.body as Record<string, unknown>);
+      return;
     }
+
+    const envelope = frame.body as NorbixRealtimeEnvelope;
     if (!envelope || typeof envelope.eventName !== 'string') return;
 
     for (const h of this.handlers) void h(envelope);
@@ -215,6 +323,33 @@ export class NorbixSseClient {
   private setStatus(s: NorbixSseStatus): void {
     this.statusHandler?.(s);
   }
+}
+
+/**
+ * One SSE message as the gateway sends it: `data: <selector> <json>`, where
+ * the selector is `cmd.<name>` or `<channel>@cmd.<name>`. A bare JSON `data:`
+ * (the selector in `event:`) is accepted too. Null when the body is not JSON.
+ */
+export function parseFrame(msg: SseMessage): { command?: string; body: unknown } | null {
+  const data = msg.data.trimStart();
+  let selector = msg.event;
+  let json = data;
+  if (!data.startsWith('{') && !data.startsWith('[')) {
+    const space = data.indexOf(' ');
+    if (space <= 0) return null;
+    selector = data.slice(0, space);
+    json = data.slice(space + 1);
+  }
+  let body: unknown;
+  try {
+    body = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  const at = selector.lastIndexOf('@');
+  const cmd = at >= 0 ? selector.slice(at + 1) : selector;
+  const command = cmd.startsWith('cmd.') ? cmd.slice('cmd.'.length) : undefined;
+  return { command, body };
 }
 
 /** 401 / 403 / 404 on connect: the subscription was refused, not interrupted. */

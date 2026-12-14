@@ -64,6 +64,14 @@ export async function readSse(
   options.onOpen?.();
 
   const reader = res.body.getReader();
+  // End the read on abort even when the fetch implementation does not tie
+  // the body to the signal (polyfills, test doubles): the pending read()
+  // then resolves as done.
+  const onAbort = () => {
+    reader.cancel().catch(() => {});
+  };
+  if (options.signal?.aborted) onAbort();
+  options.signal?.addEventListener('abort', onAbort, { once: true });
   const decoder = new TextDecoder();
   let buffer = '';
 
@@ -126,23 +134,27 @@ export async function readSse(
     }
   };
 
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) {
-      if (heldCr) {
-        buffer += '\n';
-        drain();
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) {
+        if (heldCr) {
+          buffer += '\n';
+          drain();
+        }
+        break;
       }
-      break;
-    }
-    let chunk = decoder.decode(value, { stream: true });
-    if (heldCr) chunk = '\r' + chunk;
-    heldCr = chunk.endsWith('\r');
-    if (heldCr) chunk = chunk.slice(0, -1);
-    buffer += chunk;
+      let chunk = decoder.decode(value, { stream: true });
+      if (heldCr) chunk = '\r' + chunk;
+      heldCr = chunk.endsWith('\r');
+      if (heldCr) chunk = chunk.slice(0, -1);
+      buffer += chunk;
 
-    // Normalize CRLF, split on newline, keep the trailing partial line.
-    buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    drain();
+      // Normalize CRLF, split on newline, keep the trailing partial line.
+      buffer = buffer.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      drain();
+    }
+  } finally {
+    options.signal?.removeEventListener('abort', onAbort);
   }
 }

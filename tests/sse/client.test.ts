@@ -138,6 +138,7 @@ describe('NorbixSseClient', () => {
     });
 
     await client.connect();
+    await client.whenStopped();
 
     expect(all).toHaveLength(1);
     expect(named).toHaveLength(1);
@@ -244,6 +245,7 @@ describe('NorbixSseClient — refused connections', () => {
     });
 
     await client.connect();
+    await client.whenStopped();
 
     expect(fakeFetch).toHaveBeenCalledTimes(2);
     expect(statuses.slice(0, 3)).toEqual(['connecting', 'reconnecting', 'open']);
@@ -307,6 +309,7 @@ describe('end-user AI chat stream', () => {
       completed.push(e.eventName);
     });
     await stream.connect();
+    await stream.whenStopped();
 
     expect(fakeFetch).toHaveBeenCalledTimes(1);
     const [url, init] = fakeFetch.mock.calls[0]! as [string, RequestInit];
@@ -357,5 +360,230 @@ describe('end-user AI chat stream', () => {
     expect(new URL(url).origin).toBe('https://api.test');
     expect(new URL(url).searchParams.get('channels')).toBe('ai-chat:pr_x:usr_other');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer user-jwt');
+  });
+});
+
+/** A stream the test feeds and ends by hand. */
+function openStream(): { response: Response; push: (text: string) => void; end: () => void } {
+  const enc = new TextEncoder();
+  let ctrl!: ReadableStreamDefaultController<Uint8Array>;
+  const stream = new ReadableStream<Uint8Array>({
+    start(c) {
+      ctrl = c;
+    },
+  });
+  return {
+    response: new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    }),
+    push: (text) => ctrl.enqueue(enc.encode(text)),
+    end: () => ctrl.close(),
+  };
+}
+
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+
+describe('NorbixSseClient — the gateway wire format (B1, 2026-12-14)', () => {
+  // As the gateway (ServiceStack server events) writes them on production:
+  // the selector, a space, then the JSON — never a bare JSON data line.
+  const order = { ...ENV, eventName: 'order.new', notificationId: 'ntf_1' };
+  const wire =
+    `id: 1\ndata: cmd.onConnect {"id":"sub_1","userId":"usr_sam","heartbeatIntervalMs":"60000"}\n\n` +
+    `id: 2\ndata: *@cmd.onJoin {"DisplayName":"Emma","userId":"usr_emma"}\n\n` +
+    `id: 3\ndata: cmd.order.new ${JSON.stringify(order)}\n\n` +
+    `id: 4\ndata: project:p1:inapp@cmd.order.new ${JSON.stringify({ ...order, notificationId: null })}\n\n`;
+
+  it('delivers "cmd.<name> {json}" and "<channel>@cmd.<name> {json}" frames; control frames reach no handler', async () => {
+    const fakeFetch = vi.fn().mockResolvedValueOnce(sseResponse(wire, 11));
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      reconnect: { enabled: false },
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    const inApp: (string | null | undefined)[] = [];
+    const named: string[] = [];
+    client.onInApp((e) => {
+      inApp.push(e.notificationId);
+    });
+    client.on('order.new', (e) => {
+      named.push(e.eventName);
+    });
+
+    await client.connect();
+    await client.whenStopped();
+
+    expect(inApp).toEqual(['ntf_1', null]);
+    expect(named).toEqual(['order.new', 'order.new']);
+  });
+});
+
+describe('NorbixSseClient — connect() resolves on open (B4, 2026-12-14)', () => {
+  it('resolves while the stream stays open; later envelopes still arrive; close() stops it', async () => {
+    const live = openStream();
+    const fakeFetch = vi.fn().mockResolvedValueOnce(live.response);
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    const statuses: string[] = [];
+    const got: string[] = [];
+    client.onStatus((s) => statuses.push(s));
+    client.onInApp((e) => {
+      got.push(e.eventName);
+    });
+
+    await client.connect(); // used to hang here for as long as the stream was open
+    expect(statuses).toEqual(['connecting', 'open']);
+
+    live.push(`data: cmd.order.new ${JSON.stringify({ ...ENV, eventName: 'order.new' })}\n\n`);
+    await tick(5);
+    expect(got).toEqual(['order.new']);
+
+    client.close();
+    await client.whenStopped();
+    expect(statuses).toEqual(['connecting', 'open', 'closed']);
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('close() before the stream opened resolves connect()', async () => {
+    const fakeFetch = vi.fn().mockReturnValue(new Promise<Response>(() => {}));
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    const pending = client.connect();
+    client.close();
+    await expect(pending).resolves.toBeUndefined();
+  });
+
+  it('a refusal on a later reconnect does not reject connect() nor escape as an unhandled rejection', async () => {
+    const first = openStream();
+    const fakeFetch = vi
+      .fn()
+      .mockResolvedValueOnce(first.response)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ responseStatus: { errors: [{ errorCode: 'ProjectChannelRefused' }] } }),
+          {
+            status: 403,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      reconnect: { enabled: true, baseDelayMs: 1, maxDelayMs: 2 },
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    const statuses: string[] = [];
+    const errors: unknown[] = [];
+    client.onStatus((s) => statuses.push(s));
+    client.onError((e) => errors.push(e));
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => unhandled.push(e);
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      await client.connect();
+      first.end(); // the server drops the stream; the reconnect is refused
+      await client.whenStopped();
+      await tick(5);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+    }
+
+    expect(statuses).toEqual(['connecting', 'open', 'reconnecting', 'refused']);
+    expect((errors as NorbixError[]).map((e) => e.code)).toEqual(['ProjectChannelRefused']);
+    expect(unhandled).toEqual([]);
+  });
+
+  it('a refusal before the stream opened still rejects connect() with the gateway code', async () => {
+    const fakeFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ responseStatus: { errors: [{ errorCode: 'ProjectChannelRefused' }] } }),
+        {
+          status: 403,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      ),
+    );
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      channels: [inAppChannel('pr_AnotherShop')],
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    await expect(client.connect()).rejects.toMatchObject({
+      status: 403,
+      code: 'ProjectChannelRefused',
+    });
+    expect(fakeFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('NorbixSseClient — heartbeat keeps the subscription (B1, 2026-12-14)', () => {
+  it('after cmd.onConnect, POSTs {hubUrl}/event-heartbeat?id=… with the token at the interval the gateway asks for', async () => {
+    const live = openStream();
+    const calls: { url: string; method?: string; auth?: string }[] = [];
+    const fakeFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({
+        url,
+        method: init?.method,
+        auth: (init?.headers as Record<string, string>)?.Authorization,
+      });
+      return url.includes('/event-stream') ? live.response : new Response('', { status: 200 });
+    });
+    // A page that reaches the hub through a proxy path: the absolute
+    // heartbeatUrl the gateway sends is not reachable from it.
+    const client = new NorbixSseClient({
+      hubUrl: 'http://localhost:5180/nbx-hub',
+      token: 'jwt-sam',
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    await client.connect();
+    live.push(
+      `data: cmd.onConnect {"id":"sub 9","heartbeatUrl":"https://nb-us-virginia.hub.norbix.ai/event-heartbeat?id=sub%209","heartbeatIntervalMs":"10"}\n\n`,
+    );
+    await tick(45);
+    client.close();
+    await client.whenStopped();
+    const afterClose = calls.length;
+    await tick(30);
+
+    const heartbeats = calls.filter((c) => c.url.includes('/event-heartbeat'));
+    expect(heartbeats.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(heartbeats.map((c) => `${c.method} ${c.url} ${c.auth}`))).toEqual(
+      new Set(['POST http://localhost:5180/nbx-hub/event-heartbeat?id=sub%209 Bearer jwt-sam']),
+    );
+    // close() unregisters once and the heartbeat stops.
+    expect(calls.filter((c) => c.url.includes('/event-unregister')).map((c) => c.url)).toEqual([
+      'http://localhost:5180/nbx-hub/event-unregister?id=sub%209',
+    ]);
+    expect(calls.length).toBe(afterClose);
+  });
+
+  it('a heartbeat the gateway no longer knows (404) restarts the stream without an onError', async () => {
+    const first = openStream();
+    const second = openStream();
+    const streams = [first.response, second.response];
+    const fakeFetch = vi.fn(async (url: string) =>
+      url.includes('/event-stream') ? streams.shift()! : new Response('', { status: 404 }),
+    );
+    const client = new NorbixSseClient({
+      hubUrl: 'https://hub.test',
+      reconnect: { enabled: true, baseDelayMs: 1, maxDelayMs: 2 },
+      fetchImpl: fakeFetch as unknown as typeof fetch,
+    });
+    const statuses: string[] = [];
+    const errors: unknown[] = [];
+    client.onStatus((s) => statuses.push(s));
+    client.onError((e) => errors.push(e));
+    await client.connect();
+    first.push(`data: cmd.onConnect {"id":"sub_1","heartbeatIntervalMs":"5"}\n\n`);
+    await tick(40);
+    client.close();
+    await client.whenStopped();
+
+    expect(statuses.slice(0, 4)).toEqual(['connecting', 'open', 'reconnecting', 'open']);
+    expect(errors).toEqual([]);
   });
 });
