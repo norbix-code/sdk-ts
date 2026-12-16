@@ -9,7 +9,7 @@ import { LogsModule } from './logs.js'; // @hand-written
  * to refresh this file from the DTO definitions.
  *
  * Group: code
- * Endpoints: 74
+ * Endpoints: 76
  */
 export class CodeModule {
   constructor(private readonly transport: Transport) {}
@@ -1093,6 +1093,44 @@ export class CodeModule {
     return this.transport.send<CodeMashHub2.GetMarketplaceFunctionRunsResponse>({
       target: 'hub',
       path: '/{version}/code/marketplace/functions/runs',
+      method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/code/marketplace/categories
+   * Request DTO: GetMarketplaceCategories
+   */
+  getMarketplaceCategories = (
+    request: Partial<CodeMashHub2.GetMarketplaceCategories> = {} as Partial<CodeMashHub2.GetMarketplaceCategories>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.GetMarketplaceCategoriesResponse> => {
+    return this.transport.send<CodeMashHub2.GetMarketplaceCategoriesResponse>({
+      target: 'hub',
+      path: '/{version}/code/marketplace/categories',
+      method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/code/marketplace/discover
+   * Request DTO: DiscoverMarketplace
+   */
+  discoverMarketplace = (
+    request: Partial<CodeMashHub2.DiscoverMarketplace> = {} as Partial<CodeMashHub2.DiscoverMarketplace>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.DiscoverMarketplaceResponse> => {
+    return this.transport.send<CodeMashHub2.DiscoverMarketplaceResponse>({
+      target: 'hub',
+      path: '/{version}/code/marketplace/discover',
       method: 'GET',
       request,
       pathParams: [],
