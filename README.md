@@ -758,6 +758,28 @@ export const handler = async (raw: unknown) => {
 
 <!-- END: CODE_FUNCTIONS -->
 
+<!-- BEGIN: COMPOSIO -->
+
+## Composio listings and discovery (`norbix.hub.code`)
+
+Composio toolkits (Gmail, HubSpot, Jira …) are Code Marketplace listings with `source: 'Composio'`, run with your own Composio key. `getMarketplaceCategories()` lists the capability categories and the catalog size; `discoverMarketplace({ category | vendor, pageSize, startingAfter })` answers what is `ready`, `onConnection` and `notConnected`. Browse filters by `sources`, the function catalog pages with `pageSize` / `startingAfter` / `prefix`, and Enable takes the write-only `composioApiKey` and `composioIntegrationName`.
+
+```ts
+import type { CodeMashHub2 } from '@norbix.ai/ts/types/hub';
+
+const { totalListings, categories = [] } = await norbix.hub.code.getMarketplaceCategories();
+const { ready = [], notConnected = [] } = await norbix.hub.code.discoverMarketplace({
+  category: 'crm',
+});
+const composio = await norbix.hub.code.getMarketplaceListings({
+  sources: ['Composio' as CodeMashHub2.MarketplaceListingSource],
+});
+```
+
+→ [`docs/hub/code.md`](./docs/hub/code.md#composio-listings-and-discovery)
+
+<!-- END: COMPOSIO -->
+
 <!-- BEGIN: MCP -->
 
 ## Norbix MCP — same modules, agent-native

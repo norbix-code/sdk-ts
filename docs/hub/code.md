@@ -67,6 +67,8 @@ Accessed as `norbix.hub.code` on the [`Norbix`](../../README.md#authentication) 
 | [`setMarketplaceIntegrationTokenMappings`](#setmarketplaceintegrationtokenmappings) | `PUT`    | `/{version}/code/marketplace/integrations/{IntegrationViewId}/token-mappings`                     | `project` |
 | [`getMarketplaceFunctionCatalog`](#getmarketplacefunctioncatalog)                   | `GET`    | `/{version}/code/marketplace/integrations/{IntegrationViewId}/catalog`                            | `project` |
 | [`getMarketplaceFunctionRuns`](#getmarketplacefunctionruns)                         | `GET`    | `/{version}/code/marketplace/functions/runs`                                                      | `project` |
+| [`getMarketplaceCategories`](#getmarketplacecategories)                             | `GET`    | `/{version}/code/marketplace/categories`                                                          | `project` |
+| [`discoverMarketplace`](#discovermarketplace)                                       | `GET`    | `/{version}/code/marketplace/discover`                                                            | `project` |
 | [`getCodeFunctions`](#getcodefunctions)                                             | `GET`    | `/{version}/code/functions`                                                                       | `project` |
 | [`getCodeFunctionEventSample`](#getcodefunctioneventsample)                         | `GET`    | `/{version}/code/functions/event-sample`                                                          | `project` |
 | [`getCodeFunctionQualifiers`](#getcodefunctionqualifiers)                           | `GET`    | `/{version}/code/functions/qualifiers`                                                            | `project` |
@@ -1400,6 +1402,53 @@ const result = await norbix.hub.code.getMarketplaceFunctionRuns({
 
 [↑ Top](#endpoints)
 
+### getMarketplaceCategories
+
+`GET` `/{version}/code/marketplace/categories`
+
+The capability categories of the Code Marketplace (`email`, `crm`, `database`, …) with the number of listings in each, over what this host shows (Norbix, MCP and Composio listings). `totalListings` is the catalog size.
+
+**Request DTO**: `CodeMashHub2.GetMarketplaceCategories`
+**Response**: `CodeMashHub2.GetMarketplaceCategoriesResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const { totalListings, categories = [] } = await norbix.hub.code.getMarketplaceCategories();
+// → typed as CodeMashHub2.GetMarketplaceCategoriesResponse
+```
+
+[↑ Top](#endpoints)
+
+### discoverMarketplace
+
+`GET` `/{version}/code/marketplace/discover`
+
+The listings of one category or one vendor (exactly one of `category` / `vendor`), in three groups: `ready` (a function can run now), `onConnection` (connected, a function still has to be added) and `notConnected` (enable it first). Each group is capped; `hasMore` with `startingAfter` reads the next page. Discovery never calls Composio — it reads what is stored.
+
+**Request DTO**: `CodeMashHub2.DiscoverMarketplace`
+**Response**: `CodeMashHub2.DiscoverMarketplaceResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+const page = await norbix.hub.code.discoverMarketplace({ category: 'email', pageSize: 20 });
+// → typed as CodeMashHub2.DiscoverMarketplaceResponse
+if (page.hasMore) {
+  await norbix.hub.code.discoverMarketplace({
+    category: 'email',
+    pageSize: 20,
+    startingAfter: page.startingAfter,
+  });
+}
+```
+
+[↑ Top](#endpoints)
+
 ### getCodeFunctions
 
 `GET` `/{version}/code/functions`
@@ -1768,6 +1817,36 @@ export const handler = async (raw: unknown) => {
 ```
 
 → [`docs/code-functions.md`](../code-functions.md)
+
+## Composio listings and discovery
+
+Every [Composio](https://composio.dev) toolkit is a Code Marketplace listing (`source: 'Composio'`, `sourceRef: { toolkit, version, toolsCount }`, transport `Composio`), every Composio tool a function you can add. Composio runs with **your own** Composio key, stored once as a Code integration with provider `Composio`.
+
+- Browse: `getMarketplaceListings({ sources: ['Composio'] })` filters by source (`Norbix`, `Mcp`, `Composio`).
+- Find a tool for a job: `getMarketplaceCategories()`, then `discoverMarketplace({ category })` or `({ vendor })`.
+- Enable a Composio listing with a new key: `saveMarketplaceIntegration({ integration, composioApiKey, composioIntegrationName })`. The key is write-only: it is never read back. Or pick an existing Composio Code integration.
+- Add a function: `getMarketplaceFunctionCatalog({ integrationViewId, pageSize, startingAfter, prefix })` pages through the tools (`hasMore`); the connection carries `composioToolkitVersion`, the version the functions are pinned to.
+
+```ts
+import type { CodeMashHub2 } from '@norbix.ai/ts/types/hub';
+
+const { categories = [] } = await norbix.hub.code.getMarketplaceCategories();
+const found = await norbix.hub.code.discoverMarketplace({ category: 'email' });
+const composio = await norbix.hub.code.getMarketplaceListings({
+  sources: ['Composio' as CodeMashHub2.MarketplaceListingSource],
+});
+
+const { id } = await norbix.hub.code.saveMarketplaceIntegration({
+  integration: { listingViewId: 'ml_composio_gmail_v1' } as CodeMashHub2.MarketplaceIntegrationDto,
+  composioApiKey: process.env.COMPOSIO_API_KEY, // never hard-code the key
+  composioIntegrationName: 'Composio',
+});
+const { hasMore } = await norbix.hub.code.getMarketplaceFunctionCatalog({
+  integrationViewId: id,
+  pageSize: 25,
+  prefix: 'GMAIL_',
+});
+```
 
 ## Marketplace function runs
 
