@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-09 09:51:11
+Date: 2026-12-16 00:08:33
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -1651,6 +1651,7 @@ export module CodeMashHub2 {
     SupabaseEdge = 'SupabaseEdge',
     Modal = 'Modal',
     Fake = 'Fake',
+    Composio = 'Composio',
   }
 
   export class CodeIntegrationRequest {
@@ -2129,15 +2130,6 @@ export module CodeMashHub2 {
     public isPublic: boolean;
 
     public constructor(init?: Partial<FileResourceRefDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
-  export class FileCopyDto {
-    public file: FileResourceRefDto;
-    public variant: string;
-
-    public constructor(init?: Partial<FileCopyDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -3277,6 +3269,13 @@ export module CodeMashHub2 {
     public serviceAccountEmail?: string;
 
     public constructor(init?: Partial<GoogleCloudFunctionsCodeIntegrationDto>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class ComposioCodeIntegrationDto extends CodeIntegrationDto {
+    public constructor(init?: Partial<ComposioCodeIntegrationDto>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -4696,6 +4695,7 @@ export module CodeMashHub2 {
     Code = 'Code',
     Internal = 'Internal',
     Sdk = 'Sdk',
+    Composio = 'Composio',
   }
 
   export enum MarketplaceCategory {
@@ -4779,6 +4779,9 @@ export module CodeMashHub2 {
     // @DataMember
     public tokenExpiresAt?: string;
 
+    // @DataMember
+    public composioToolkitVersion?: string;
+
     public constructor(init?: Partial<MarketplaceIntegrationDto>) {
       super(init);
       (Object as any).assign(this, init);
@@ -4840,6 +4843,28 @@ export module CodeMashHub2 {
     public mappedTokens: TokenMappingDto[] = [];
 
     public constructor(init?: Partial<MarketplaceFunctionDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export enum MarketplaceListingSource {
+    Norbix = 'Norbix',
+    Mcp = 'Mcp',
+    Composio = 'Composio',
+  }
+
+  // @DataContract
+  export class MarketplaceListingSourceRefDto {
+    // @DataMember
+    public toolkit: string;
+
+    // @DataMember
+    public version?: string;
+
+    // @DataMember
+    public toolsCount?: number;
+
+    public constructor(init?: Partial<MarketplaceListingSourceRefDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -4969,6 +4994,9 @@ export module CodeMashHub2 {
     public argument?: string;
 
     // @DataMember
+    public bodyPath?: string;
+
+    // @DataMember
     public valueTemplate?: string;
 
     // @DataMember
@@ -5064,6 +5092,9 @@ export module CodeMashHub2 {
     public group?: string;
 
     // @DataMember
+    public sources?: IReadOnlyList<string>;
+
+    // @DataMember
     public formKind: MarketplaceFormKind;
 
     // @DataMember
@@ -5108,6 +5139,12 @@ export module CodeMashHub2 {
 
     // @DataMember
     public transport: MarketplaceTransport;
+
+    // @DataMember
+    public source: MarketplaceListingSource;
+
+    // @DataMember
+    public sourceRef?: MarketplaceListingSourceRefDto;
 
     // @DataMember
     public description?: string;
@@ -5850,6 +5887,16 @@ export module CodeMashHub2 {
     public provider: CodeProvider;
 
     public constructor(init?: Partial<FakeCodeIntegrationRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class ComposioCodeIntegrationRequest extends CodeIntegrationRequest {
+    public provider: CodeProvider;
+    public apiKey: string;
+
+    public constructor(init?: Partial<ComposioCodeIntegrationRequest>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -7003,6 +7050,56 @@ export module CodeMashHub2 {
 
     public constructor(init?: Partial<SaveEmailTemplate>) {
       super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class TriggerPreviewEventDto {
+    /** @description The trigger type: Schema (a database collection), Membership, Files or Payments. */
+    // @ApiMember(Description="The trigger type: Schema (a database collection), Membership, Files or Payments.")
+    public type?: TriggerType;
+
+    /** @description The trigger's action as its 'when' is saved, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnWebhookCallReceived, OnOrderPaid, OnRegistered. */
+    // @ApiMember(Description="The trigger's action as its 'when' is saved, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnWebhookCallReceived, OnOrderPaid, OnRegistered.")
+    public when?: string;
+
+    /** @description Membership: the project user (usr_…) the event is about — the User.* tokens. */
+    // @ApiMember(Description="Membership: the project user (usr_…) the event is about — the User.* tokens.")
+    public subjectUserId?: string;
+
+    /** @description Membership: the same person before the change — the Old.User.* tokens of an update. */
+    // @ApiMember(Description="Membership: the same person before the change — the Old.User.* tokens of an update.")
+    public subjectBeforeUserId?: string;
+
+    /** @description Schema: the collection (schema name) the record is in. */
+    // @ApiMember(Description="Schema: the collection (schema name) the record is in.")
+    public collection?: string;
+
+    /** @description Schema: the id of the record the event is about. Insert: Record.New.*; update: Record.New.* (and Record.Old.* when no other record is given as the one before); delete: Record.Old.* only. */
+    // @ApiMember(Description="Schema: the id of the record the event is about. Insert: Record.New.*; update: Record.New.* (and Record.Old.* when no other record is given as the one before); delete: Record.Old.* only.")
+    public recordId?: string;
+
+    /** @description Schema, update only: the id of a record to use as the record before the change (Record.Old.*). */
+    // @ApiMember(Description="Schema, update only: the id of a record to use as the record before the change (Record.Old.*).")
+    public recordBeforeId?: string;
+
+    /** @description Schema, the bulk actions (OnInsertedMany, OnUpdatedMany, OnDeletedMany): the ids of the records — Record.Count and Record.Ids. */
+    // @ApiMember(Description="Schema, the bulk actions (OnInsertedMany, OnUpdatedMany, OnDeletedMany): the ids of the records — Record.Count and Record.Ids.")
+    public recordIds?: string[];
+
+    /** @description Files: the files integration the file is in. Empty = the project's default one. */
+    // @ApiMember(Description="Files: the files integration the file is in. Empty = the project's default one.")
+    public filesIntegrationId?: string;
+
+    /** @description Files: the path of the file the event is about — the File.* tokens. */
+    // @ApiMember(Description="Files: the path of the file the event is about — the File.* tokens.")
+    public filePath?: string;
+
+    /** @description Payments: the id of a received payment webhook (payments webhook run) — the Payment.* tokens, and the Order.* tokens for the order actions. */
+    // @ApiMember(Description="Payments: the id of a received payment webhook (payments webhook run) — the Payment.* tokens, and the Order.* tokens for the order actions.")
+    public paymentsWebhookRunId?: string;
+
+    public constructor(init?: Partial<TriggerPreviewEventDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -11000,7 +11097,9 @@ export module CodeMashHub2 {
     }
   }
 
-  export interface IAiPartialResult {}
+  export interface IAiPartialResult {
+    hasPartialResult: boolean;
+  }
 
   // @DataContract
   export class EndUserOwnRecordsRowDto {
@@ -11398,6 +11497,15 @@ export module CodeMashHub2 {
     public content: string;
 
     public constructor(init?: Partial<KeylessIntegrationSetupTemplate>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class FileCopyDto {
+    public file: FileResourceRefDto;
+    public variant: string;
+
+    public constructor(init?: Partial<FileCopyDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -12143,6 +12251,12 @@ export module CodeMashHub2 {
     public transport: MarketplaceTransport;
 
     // @DataMember
+    public source: MarketplaceListingSource;
+
+    // @DataMember
+    public sourceRef?: MarketplaceListingSourceRefDto;
+
+    // @DataMember
     public iconUrl?: string;
 
     // @DataMember
@@ -12397,6 +12511,9 @@ export module CodeMashHub2 {
     // @DataMember
     public mappingCount: number;
 
+    // @DataMember
+    public sources?: IReadOnlyList<string>;
+
     public constructor(init?: Partial<MarketplaceFunctionProjection>) {
       (Object as any).assign(this, init);
     }
@@ -12456,6 +12573,117 @@ export module CodeMashHub2 {
     public toolName?: string;
 
     public constructor(init?: Partial<MarketplaceFunctionRunDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class MarketplaceDiscoveryCategoryDto {
+    // @DataMember
+    public key: string;
+
+    // @DataMember
+    public title: string;
+
+    // @DataMember
+    public description: string;
+
+    // @DataMember
+    public listings: number;
+
+    // @DataMember
+    public connected: number;
+
+    // @DataMember
+    public ready: number;
+
+    public constructor(init?: Partial<MarketplaceDiscoveryCategoryDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export enum MarketplaceDiscoveryState {
+    Ready = 'Ready',
+    OnConnection = 'OnConnection',
+    NotConnected = 'NotConnected',
+  }
+
+  export enum MarketplaceDiscoveryNextStep {
+    Invoke = 'Invoke',
+    AddFunction = 'AddFunction',
+    Enable = 'Enable',
+  }
+
+  export enum MarketplaceDiscoveryMissing {
+    ComposioKey = 'ComposioKey',
+    SignIn = 'SignIn',
+    Validation = 'Validation',
+  }
+
+  // @DataContract
+  export class MarketplaceDiscoveryToolDto {
+    // @DataMember
+    public key: string;
+
+    // @DataMember
+    public name?: string;
+
+    // @DataMember
+    public description?: string;
+
+    // @DataMember
+    public readOnly: boolean;
+
+    public constructor(init?: Partial<MarketplaceDiscoveryToolDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class MarketplaceDiscoveryItemDto {
+    // @DataMember
+    public state: MarketplaceDiscoveryState;
+
+    // @DataMember
+    public source: MarketplaceListingSource;
+
+    // @DataMember
+    public vendor: string;
+
+    // @DataMember
+    public title: string;
+
+    // @DataMember
+    public description?: string;
+
+    // @DataMember
+    public listingViewId: string;
+
+    // @DataMember
+    public integrationViewId?: string;
+
+    // @DataMember
+    public functionViewId?: string;
+
+    // @DataMember
+    public toolKey?: string;
+
+    // @DataMember
+    public readOnly?: boolean;
+
+    // @DataMember
+    public nextStep: MarketplaceDiscoveryNextStep;
+
+    // @DataMember
+    public missing: IReadOnlyList<MarketplaceDiscoveryMissing>;
+
+    // @DataMember
+    public tools: IReadOnlyList<MarketplaceDiscoveryToolDto>;
+
+    // @DataMember
+    public moreTools?: number;
+
+    public constructor(init?: Partial<MarketplaceDiscoveryItemDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -13483,6 +13711,30 @@ export module CodeMashHub2 {
     }
   }
 
+  export class AiSkillFileDto {
+    public path: string;
+    public uri: string;
+    public digest: string;
+    public size: number;
+    public mimeType: string;
+    public text: string;
+
+    public constructor(init?: Partial<AiSkillFileDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class AiSkillDto {
+    public name: string;
+    public description: string;
+    public uri: string;
+    public files: AiSkillFileDto[] = [];
+
+    public constructor(init?: Partial<AiSkillDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
   export class AppTemplateCollectionDto {
     public entity: string;
     public tier: string;
@@ -13848,45 +14100,6 @@ export module CodeMashHub2 {
   }
 
   // @DataContract
-  export class SchedulerTaskRunDto {
-    // @DataMember
-    public logId: string;
-
-    // @DataMember
-    public atUtc: string;
-
-    // @DataMember
-    public atUnix: number;
-
-    // @DataMember
-    public outcome: SchedulerTaskRunOutcome;
-
-    // @DataMember
-    public reason?: string;
-
-    // @DataMember
-    public detail?: string;
-
-    // @DataMember
-    public correlationId?: string;
-
-    // @DataMember
-    public executionIdentityId?: string;
-
-    // @DataMember
-    public executionIdentityName?: string;
-
-    // @DataMember
-    public executionIdentityIsDefault: boolean;
-
-    // @DataMember
-    public answer?: SchedulerTaskRunAnswerDto;
-
-    public constructor(init?: Partial<SchedulerTaskRunDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
   export class SchedulerTaskRunAnswerDto {
     // @DataMember
     public destinationId?: string;
@@ -13922,6 +14135,46 @@ export module CodeMashHub2 {
     public atUnix: number;
 
     public constructor(init?: Partial<SchedulerTaskRunAnswerDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class SchedulerTaskRunDto {
+    // @DataMember
+    public logId: string;
+
+    // @DataMember
+    public atUtc: string;
+
+    // @DataMember
+    public atUnix: number;
+
+    // @DataMember
+    public outcome: SchedulerTaskRunOutcome;
+
+    // @DataMember
+    public reason?: string;
+
+    // @DataMember
+    public detail?: string;
+
+    // @DataMember
+    public correlationId?: string;
+
+    // @DataMember
+    public executionIdentityId?: string;
+
+    // @DataMember
+    public executionIdentityName?: string;
+
+    // @DataMember
+    public executionIdentityIsDefault: boolean;
+
+    // @DataMember
+    public answer?: SchedulerTaskRunAnswerDto;
+
+    public constructor(init?: Partial<SchedulerTaskRunDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -17021,7 +17274,7 @@ export module CodeMashHub2 {
   }
 
   export class GetFileCopiesResponse extends ResponseBase {
-    public copies?: FileCopyDto[];
+    public copies: FileCopyDto[] = [];
 
     public constructor(init?: Partial<GetFileCopiesResponse>) {
       super(init);
@@ -17556,8 +17809,13 @@ export module CodeMashHub2 {
     }
   }
 
+  // @DataContract
   export class GetMarketplaceFunctionCatalogResponse extends ResponseBase {
+    // @DataMember
     public functions: IReadOnlyList<MarketplaceFunctionDefinitionDto>;
+
+    // @DataMember
+    public hasMore: boolean;
 
     public constructor(init?: Partial<GetMarketplaceFunctionCatalogResponse>) {
       super(init);
@@ -17569,6 +17827,56 @@ export module CodeMashHub2 {
     public runs: MarketplaceFunctionRunDto[] = [];
 
     public constructor(init?: Partial<GetMarketplaceFunctionRunsResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class PreviewMarketplaceFunctionDocumentResponse extends ResponseBase {
+    public pdf?: string;
+    public pages: number;
+    public fileName?: string;
+    public folder?: string;
+    public notSavedBecause?: string;
+
+    public constructor(init?: Partial<PreviewMarketplaceFunctionDocumentResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class GetMarketplaceCategoriesResponse extends ResponseBase {
+    // @DataMember
+    public totalListings: number;
+
+    // @DataMember
+    public categories: IReadOnlyList<MarketplaceDiscoveryCategoryDto>;
+
+    public constructor(init?: Partial<GetMarketplaceCategoriesResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class DiscoverMarketplaceResponse extends ResponseBase {
+    // @DataMember
+    public ready: IReadOnlyList<MarketplaceDiscoveryItemDto>;
+
+    // @DataMember
+    public onConnection: IReadOnlyList<MarketplaceDiscoveryItemDto>;
+
+    // @DataMember
+    public notConnected: IReadOnlyList<MarketplaceDiscoveryItemDto>;
+
+    // @DataMember
+    public hasMore: boolean;
+
+    // @DataMember
+    public startingAfter?: string;
+
+    public constructor(init?: Partial<DiscoverMarketplaceResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -18192,6 +18500,18 @@ export module CodeMashHub2 {
     public lastSeq: number;
 
     public constructor(init?: Partial<GetProjectBriefResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class GetAiSkillPackResponse extends ResponseBase {
+    public version: string;
+    public skills: AiSkillDto[] = [];
+    public namingRule: string;
+    public reportIssueRule: string;
+
+    public constructor(init?: Partial<GetAiSkillPackResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -19365,6 +19685,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Filter by curated tag slugs (e.g. ai-llm, messaging, crm). Matches listings carrying any of the given tags.")
     public tags?: string[];
 
+    /** @description Filter by where the listing's functions come from: Norbix (seeded by Norbix), Mcp (an MCP server's tools) or Composio (a Composio toolkit's tools, run with your own Composio key). Matches listings of any of the given sources. */
+    // @ApiMember(Description="Filter by where the listing's functions come from: Norbix (seeded by Norbix), Mcp (an MCP server's tools) or Composio (a Composio toolkit's tools, run with your own Composio key). Matches listings of any of the given sources.")
+    public sources?: MarketplaceListingSource[];
+
     /** @description Connector (the default) or Workflow: a curated workflow to install as a draft with install_marketplace_workflow. */
     // @ApiMember(Description="Connector (the default) or Workflow: a curated workflow to install as a draft with install_marketplace_workflow.")
     public kind?: MarketplaceListingKind;
@@ -19469,6 +19793,16 @@ export module CodeMashHub2 {
 
     // @DataMember
     public secrets: { [index: string]: string } = {};
+
+    /** @description Composio listings only: a new Composio API key. Creates the project's Composio integration in the same save. Send it or config.composioIntegrationId, not both. Write-only. */
+    // @DataMember
+    // @ApiMember(Description="Composio listings only: a new Composio API key. Creates the project's Composio integration in the same save. Send it or config.composioIntegrationId, not both. Write-only.")
+    public composioApiKey?: string;
+
+    /** @description Composio listings only: the name of the Composio integration created from composioApiKey (default Composio). Needs composioApiKey. */
+    // @DataMember
+    // @ApiMember(Description="Composio listings only: the name of the Composio integration created from composioApiKey (default Composio). Needs composioApiKey.")
+    public composioIntegrationName?: string;
 
     public constructor(init?: Partial<SaveMarketplaceIntegration>) {
       super(init);
@@ -20110,6 +20444,7 @@ export module CodeMashHub2 {
     public typegen_115_AwsLambdaIamCodeIntegrationDto?: AwsLambdaIamCodeIntegrationDto;
     public typegen_116_AzureFunctionsCodeIntegrationDto?: AzureFunctionsCodeIntegrationDto;
     public typegen_118_GoogleCloudFunctionsCodeIntegrationDto?: GoogleCloudFunctionsCodeIntegrationDto;
+    public typegen_327_ComposioCodeIntegrationDto?: ComposioCodeIntegrationDto;
     public typegen_120_AdyenPaymentIntegrationDto?: AdyenPaymentIntegrationDto;
     public typegen_121_AppleInAppPaymentIntegrationDto?: AppleInAppPaymentIntegrationDto;
     public typegen_122_GoogleInAppPaymentIntegrationDto?: GoogleInAppPaymentIntegrationDto;
@@ -20254,6 +20589,7 @@ export module CodeMashHub2 {
     public typegen_280_ScheduledTaskInfoDto?: ScheduledTaskInfoDto;
     public typegen_281_FakeCodeIntegrationDto?: FakeCodeIntegrationDto;
     public typegen_282_FakeCodeIntegrationRequest?: FakeCodeIntegrationRequest;
+    public typegen_328_ComposioCodeIntegrationRequest?: ComposioCodeIntegrationRequest;
     public typegen_283_CodeFunctionSchedulerTaskRequest?: CodeFunctionSchedulerTaskRequest;
     public typegen_284_MarketplaceFunctionSchedulerTaskRequest?: MarketplaceFunctionSchedulerTaskRequest;
     public typegen_309_WorkflowSchedulerTaskRequest?: WorkflowSchedulerTaskRequest;
@@ -21780,6 +22116,41 @@ export module CodeMashHub2 {
     public targetUserId?: string;
     public membershipTriggerOldUserId?: string;
     public membershipTriggerNewUserId?: string;
+    /** @description The simulated trigger's type: Schema (a database collection), Membership, Files or Payments. */
+    // @ApiMember(Description="The simulated trigger's type: Schema (a database collection), Membership, Files or Payments.")
+    public triggerType?: TriggerType;
+
+    /** @description The simulated trigger's action, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnOrderPaid. */
+    // @ApiMember(Description="The simulated trigger's action, e.g. OnInserted, OnUpdated, OnDeleted, OnFileUploaded, OnOrderPaid.")
+    public triggerWhen?: string;
+
+    /** @description Schema trigger test data: the collection (schema name). */
+    // @ApiMember(Description="Schema trigger test data: the collection (schema name).")
+    public triggerCollection?: string;
+
+    /** @description Schema trigger test data: the record the event is about. */
+    // @ApiMember(Description="Schema trigger test data: the record the event is about.")
+    public triggerRecordId?: string;
+
+    /** @description Schema trigger test data, update only: a record to use as the one before the change. */
+    // @ApiMember(Description="Schema trigger test data, update only: a record to use as the one before the change.")
+    public triggerRecordBeforeId?: string;
+
+    /** @description Schema trigger test data, bulk actions: the records' ids. */
+    // @ApiMember(Description="Schema trigger test data, bulk actions: the records' ids.")
+    public triggerRecordIds?: string[];
+
+    /** @description Files trigger test data: the files integration (empty = the default one). */
+    // @ApiMember(Description="Files trigger test data: the files integration (empty = the default one).")
+    public triggerFilesIntegrationId?: string;
+
+    /** @description Files trigger test data: the file's path. */
+    // @ApiMember(Description="Files trigger test data: the file's path.")
+    public triggerFilePath?: string;
+
+    /** @description Payments trigger test data: the id of a received payment webhook. */
+    // @ApiMember(Description="Payments trigger test data: the id of a received payment webhook.")
+    public triggerPaymentsWebhookRunId?: string;
 
     public constructor(init?: Partial<GetProjectTokens>) {
       super(init);
@@ -28048,6 +28419,10 @@ export module CodeMashHub2 {
     // @ApiMember(Description="Membership trigger preview: the same person before the change (Old.User.* tokens), for update events.")
     public triggerSubjectBeforeUserId?: string;
 
+    /** @description A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. When set, it is used instead of TriggerSubjectUserId / TriggerSubjectBeforeUserId. */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. When set, it is used instead of TriggerSubjectUserId / TriggerSubjectBeforeUserId.")
+    public triggerEvent?: TriggerPreviewEventDto;
+
     public constructor(init?: Partial<GetMjml>) {
       super(init);
       (Object as any).assign(this, init);
@@ -29104,6 +29479,10 @@ export module CodeMashHub2 {
     /** @description Set true when rendering for a preview (relaxes some validation). */
     // @ApiMember(Description="Set true when rendering for a preview (relaxes some validation).")
     public isForPreview: boolean;
+
+    /** @description A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.")
+    public triggerEvent?: TriggerPreviewEventDto;
 
     public constructor(init?: Partial<RenderSms>) {
       super(init);
@@ -30188,13 +30567,30 @@ export module CodeMashHub2 {
   }
 
   // @Route("/{version}/code/marketplace/integrations/{IntegrationViewId}/catalog", "GET")
+  // @DataContract
   export class GetMarketplaceFunctionCatalog
     extends CodeMashRequestBase
     implements IReturn<GetMarketplaceFunctionCatalogResponse>
   {
     /** @description Integration view id, from get_marketplace_integrations. */
+    // @DataMember
     // @ApiMember(Description="Integration view id, from get_marketplace_integrations.", IsRequired=true)
     public integrationViewId: string;
+
+    /** @description Functions per page, 1 to 500 (default 500). */
+    // @DataMember
+    // @ApiMember(Description="Functions per page, 1 to 500 (default 500).")
+    public pageSize?: number;
+
+    /** @description The functionKey of the last function of the previous page; empty for the first page. */
+    // @DataMember
+    // @ApiMember(Description="The functionKey of the last function of the previous page; empty for the first page.")
+    public startingAfter?: string;
+
+    /** @description Only functions whose functionKey or name starts with this text (any case), e.g. GMAIL_FETCH or fetch. */
+    // @DataMember
+    // @ApiMember(Description="Only functions whose functionKey or name starts with this text (any case), e.g. GMAIL_FETCH or fetch.")
+    public prefix?: string;
 
     public constructor(init?: Partial<GetMarketplaceFunctionCatalog>) {
       super(init);
@@ -30248,6 +30644,109 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new GetMarketplaceFunctionRunsResponse();
+    }
+  }
+
+  // @Route("/{version}/code/marketplace/integrations/{IntegrationViewId}/functions/preview-document", "POST")
+  // @DataContract
+  export class PreviewMarketplaceFunctionDocument
+    extends CodeMashRequestBase
+    implements IReturn<PreviewMarketplaceFunctionDocumentResponse>
+  {
+    /** @description Integration view id of the function's connection. */
+    // @DataMember
+    // @ApiMember(Description="Integration view id of the function's connection.", IsRequired=true)
+    public integrationViewId: string;
+
+    /** @description The function as the editor holds it: functionKey pdf.fromHtml, its arguments (template, header, footer, fileName, folder, paper …) and mapped tokens. It is not saved. */
+    // @DataMember
+    // @ApiMember(Description="The function as the editor holds it: functionKey pdf.fromHtml, its arguments (template, header, footer, fileName, folder, paper …) and mapped tokens. It is not saved.", IsRequired=true)
+    public function: MarketplaceFunctionDto;
+
+    /** @description Test values of the request bag (@Model.Request.*). Never saved. */
+    // @DataMember
+    // @ApiMember(Description="Test values of the request bag (@Model.Request.*). Never saved.")
+    public payload?: { [index: string]: Object };
+
+    /** @description A database trigger event to mimic (the dashboard's test data, the same shape the template render routes take): type Schema, the collection, the record, the action in 'when' (OnInserted — the default —, OnUpdated, OnDeleted) and, for an update, recordBeforeId as the record before the change. The document is filled from the record the way a database trigger fills it. Nothing is saved. */
+    // @DataMember
+    // @ApiMember(Description="A database trigger event to mimic (the dashboard's test data, the same shape the template render routes take): type Schema, the collection, the record, the action in 'when' (OnInserted — the default —, OnUpdated, OnDeleted) and, for an update, recordBeforeId as the record before the change. The document is filled from the record the way a database trigger fills it. Nothing is saved.")
+    public triggerEvent?: TriggerPreviewEventDto;
+
+    public constructor(init?: Partial<PreviewMarketplaceFunctionDocument>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'PreviewMarketplaceFunctionDocument';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new PreviewMarketplaceFunctionDocumentResponse();
+    }
+  }
+
+  // @Route("/{version}/code/marketplace/categories", "GET")
+  // @DataContract
+  export class GetMarketplaceCategories
+    extends CodeMashRequestBase
+    implements IReturn<GetMarketplaceCategoriesResponse>
+  {
+    public constructor(init?: Partial<GetMarketplaceCategories>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetMarketplaceCategories';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetMarketplaceCategoriesResponse();
+    }
+  }
+
+  // @Route("/{version}/code/marketplace/discover", "GET")
+  // @DataContract
+  export class DiscoverMarketplace
+    extends CodeMashRequestBase
+    implements IReturn<DiscoverMarketplaceResponse>
+  {
+    /** @description A category key from get_marketplace_categories (email, chat, crm, database, …). Send this or vendor, not both. */
+    // @DataMember
+    // @ApiMember(Description="A category key from get_marketplace_categories (email, chat, crm, database, …). Send this or vendor, not both.")
+    public category?: string;
+
+    /** @description A vendor key: a listing slug or a Composio toolkit slug (gmail, hubspot), exact or prefix. Send this or category, not both. */
+    // @DataMember
+    // @ApiMember(Description="A vendor key: a listing slug or a Composio toolkit slug (gmail, hubspot), exact or prefix. Send this or category, not both.")
+    public vendor?: string;
+
+    /** @description Items per group, 1 to 50 (default 20). */
+    // @DataMember
+    // @ApiMember(Description="Items per group, 1 to 50 (default 20).")
+    public pageSize?: number;
+
+    /** @description The startingAfter of the previous answer, to read the next page of every group. */
+    // @DataMember
+    // @ApiMember(Description="The startingAfter of the previous answer, to read the next page of every group.")
+    public startingAfter?: string;
+
+    public constructor(init?: Partial<DiscoverMarketplace>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'DiscoverMarketplace';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new DiscoverMarketplaceResponse();
     }
   }
 
@@ -31142,6 +31641,10 @@ export module CodeMashHub2 {
     /** @description Set true when rendering for a preview (relaxes strict validation). */
     // @ApiMember(Description="Set true when rendering for a preview (relaxes strict validation).")
     public isForPreview: boolean;
+
+    /** @description A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved. */
+    // @ApiMember(Description="A trigger event to simulate (the dashboard's Test Tokens panel): the trigger type, its action and real test data — a collection and a record, a file, a received payment webhook or a user. Set = the event's tokens (Record.*, File.*, Payment.*, Order.*, User.*) and every New / Old binding in Tokens are filled the way the real trigger fills them when it sends. Nothing is saved.")
+    public triggerEvent?: TriggerPreviewEventDto;
 
     public constructor(init?: Partial<RenderPush>) {
       super(init);
@@ -32160,9 +32663,9 @@ export module CodeMashHub2 {
     }
   }
 
-  /** @description Opens a 0.01 test payment at the provider of a payments integration and returns the link to pay it. */
+  /** @description Opens a small test payment at the provider of a payments integration and returns the link to pay it. */
   // @Route("/{version}/payments/integrations/test-payment", "POST")
-  // @Api(Description="Opens a 0.01 test payment at the provider of a payments integration and returns the link to pay it.")
+  // @Api(Description="Opens a small test payment at the provider of a payments integration and returns the link to pay it.")
   // @DataContract
   export class StartPaymentsIntegrationTestPaymentRequest
     extends CodeMashRequestBase
@@ -32836,6 +33339,28 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new GetProjectBriefResponse();
+    }
+  }
+
+  /** @description The Norbix skill pack: every skill the MCP server serves, with its files. */
+  // @Route("/{version}/account/ai/skills", "GET")
+  // @Api(Description="The Norbix skill pack: every skill the MCP server serves, with its files.")
+  export class GetAiSkillPackRequest
+    extends RequestBase
+    implements IReturn<GetAiSkillPackResponse>
+  {
+    public constructor(init?: Partial<GetAiSkillPackRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetAiSkillPackRequest';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetAiSkillPackResponse();
     }
   }
 
