@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-09 09:51:09
+Date: 2026-12-16 00:08:31
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -711,15 +711,6 @@ export module CodeMashApi2 {
     public isPublic: boolean;
 
     public constructor(init?: Partial<FileResourceRefDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
-  export class FileCopyDto {
-    public file: FileResourceRefDto;
-    public variant: string;
-
-    public constructor(init?: Partial<FileCopyDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -1744,6 +1735,15 @@ export module CodeMashApi2 {
     public env?: string;
 
     public constructor(init?: Partial<SchemaListProjection>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  export class FileCopyDto {
+    public file: FileResourceRefDto;
+    public variant: string;
+
+    public constructor(init?: Partial<FileCopyDto>) {
       (Object as any).assign(this, init);
     }
   }
@@ -4279,7 +4279,7 @@ export module CodeMashApi2 {
   }
 
   export class GetFileCopiesResponse extends ResponseBase {
-    public copies?: FileCopyDto[];
+    public copies: FileCopyDto[] = [];
 
     public constructor(init?: Partial<GetFileCopiesResponse>) {
       super(init);
@@ -8353,7 +8353,6 @@ export module CodeMashApi2 {
     // @DataMember
     public filesIntegrationId: string;
 
-    /** @description The original's file id — nbfl_…, or its bare UUID. */
     // @DataMember
     public id: string;
 

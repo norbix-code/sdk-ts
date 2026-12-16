@@ -651,6 +651,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "DiscoverMarketplace": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "DistinctRecordValues": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -881,6 +885,10 @@
   },
   "GetAiProjectTriggers": {
     "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "GetAiSkillPackRequest": {
+    "requiresAuth": false,
     "returnsBytes": false
   },
   "GetAiToolsRequest": {
@@ -1264,6 +1272,10 @@
     "returnsBytes": false
   },
   "GetManagedServiceBundles": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
+  "GetMarketplaceCategories": {
     "requiresAuth": true,
     "returnsBytes": false
   },
@@ -1825,6 +1837,10 @@
   },
   "PreviewEmailNotification": {
     "requiresAuth": false,
+    "returnsBytes": false
+  },
+  "PreviewMarketplaceFunctionDocument": {
+    "requiresAuth": true,
     "returnsBytes": false
   },
   "PreviewPushNotification": {
