@@ -20,6 +20,7 @@ Accessed as `norbix.hub.code` on the [`Norbix`](../../README.md#authentication) 
 | [`disableCodeIntegration`](#disablecodeintegration)                                 | `PUT`    | `/{version}/code/integrations/{Id}/disable`                                                       | `project` |
 | [`getMarketplaceListings`](#getmarketplacelistings)                                 | `GET`    | `/{version}/code/marketplace/listings`                                                            | `project` |
 | [`getMarketplaceListingFunctionTokens`](#getmarketplacelistingfunctiontokens)       | `GET`    | `/{version}/code/marketplace/listings/{ListingViewId}/functions/{FunctionKey}/tokens`             | `project` |
+| [`getMarketplaceListingTools`](#getmarketplacelistingtools)                         | `GET`    | `/{version}/code/marketplace/listings/{ListingViewId}/tools`                                      | `project` |
 | [`getMarketplaceIntegrations`](#getmarketplaceintegrations)                         | `GET`    | `/{version}/code/marketplace/integrations`                                                        | `project` |
 | [`getMarketplaceIntegration`](#getmarketplaceintegration)                           | `GET`    | `/{version}/code/marketplace/integrations/{IntegrationViewId}`                                    | `project` |
 | [`saveMarketplaceIntegration`](#savemarketplaceintegration)                         | `POST`   | `/{version}/code/marketplace/integrations`                                                        | `project` |
@@ -351,6 +352,35 @@ const result = await norbix.hub.code.getMarketplaceListingFunctionTokens({
   // Other fields: see CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.GetMarketplaceTokensResponse
+```
+
+[↑ Top](#endpoints)
+
+### getMarketplaceListingTools
+
+`GET` `/{version}/code/marketplace/listings/{ListingViewId}/tools`
+
+A listing's tools, one page at a time, before any connection exists: a Composio listing's toolkit tools (key, name, one line, read-only or not) or another listing's functions. Sorted by key. `pageSize` is 1 to 100 (default 25); pass the last key of a page as `startingAfter` for the next one while `hasMore` is true; `prefix` keeps only tools whose key or name starts with it (any case).
+
+**Request DTO**: `CodeMashHub2.GetMarketplaceListingTools`
+**Response**: `CodeMashHub2.GetMarketplaceListingToolsResponse` (`tools`, `total`, `hasMore`)
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+let startingAfter: string | undefined;
+do {
+  const page = await norbix.hub.code.getMarketplaceListingTools({
+    listingViewId: 'ml_composio_gmail',
+    prefix: 'GMAIL_FETCH',
+    pageSize: 50,
+    startingAfter,
+  });
+  for (const t of page.tools ?? []) console.log(t.key, t.name);
+  startingAfter = page.hasMore ? page.tools?.at(-1)?.key : undefined;
+} while (startingAfter);
 ```
 
 [↑ Top](#endpoints)

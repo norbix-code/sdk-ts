@@ -41,6 +41,7 @@ describe('hub.code', () => {
     expect(typeof ns['disableCodeIntegration']).toBe('function');
     expect(typeof ns['getMarketplaceListings']).toBe('function');
     expect(typeof ns['getMarketplaceListingFunctionTokens']).toBe('function');
+    expect(typeof ns['getMarketplaceListingTools']).toBe('function');
     expect(typeof ns['getMarketplaceIntegrations']).toBe('function');
     expect(typeof ns['getMarketplaceIntegration']).toBe('function');
     expect(typeof ns['saveMarketplaceIntegration']).toBe('function');
@@ -374,6 +375,29 @@ describe('hub.code', () => {
         Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
       >
     )['code']!['getMarketplaceListingFunctionTokens']!;
+    await fn(stub);
+    expect(mock.lastCall).toBeDefined();
+    expect(mock.lastCall?.method).toBe('GET');
+    expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
+    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
+    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
+  });
+
+  it('getMarketplaceListingTools: GET /{version}/code/marketplace/listings/{ListingViewId}/tools', async () => {
+    const stub = stubRequestForPath('/{version}/code/marketplace/listings/{ListingViewId}/tools');
+    const expected = expectedUrl({
+      baseUrl: 'https://hub.norbix.io',
+      path: '/{version}/code/marketplace/listings/{ListingViewId}/tools',
+      version: 'v2',
+      stub,
+    });
+    const { norbix, mock } = makeClient({});
+    const fn = (
+      norbix.hub as unknown as Record<
+        string,
+        Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
+      >
+    )['code']!['getMarketplaceListingTools']!;
     await fn(stub);
     expect(mock.lastCall).toBeDefined();
     expect(mock.lastCall?.method).toBe('GET');

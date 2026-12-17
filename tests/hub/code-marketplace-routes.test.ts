@@ -48,6 +48,18 @@ const cases: RouteCase[] = [
     verb: 'GET',
     path: `${M}/listings/${LISTING}/functions/db.find/tokens`,
   },
+  {
+    method: 'getMarketplaceListingTools',
+    request: {
+      listingViewId: LISTING,
+      pageSize: 50,
+      startingAfter: 'GMAIL_A',
+      prefix: 'gmail_fetch',
+    },
+    verb: 'GET',
+    path: `${M}/listings/${LISTING}/tools`,
+    query: { pageSize: '50', startingAfter: 'GMAIL_A', prefix: 'gmail_fetch' },
+  },
   // connections (integrations)
   {
     method: 'getMarketplaceIntegrations',
@@ -258,7 +270,7 @@ describe('hub.code marketplace routes — exact path', () => {
     });
   }
 
-  it('covers the 30 marketplace routes with an SDK method (all but the OAuth browser callback)', () => {
-    expect(new Set(cases.map((c) => `${c.verb} ${c.path}`)).size).toBe(30);
+  it('covers the 31 marketplace routes with an SDK method (all but the OAuth browser callback)', () => {
+    expect(new Set(cases.map((c) => `${c.verb} ${c.path}`)).size).toBe(31);
   });
 });
