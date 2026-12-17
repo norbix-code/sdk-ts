@@ -147,6 +147,15 @@ const norbix = new Norbix();
 const result = await norbix.hub.support.getSupportCases({
   // See CodeMash type for the full request shape.
 });
+
+// The cases of one project that wait for you: waiting on your answer,
+// resolved and waiting for you to close or reopen, or open with Norbix's
+// message last. Each row's `lastMessageAuthorKind` says who wrote last
+// (Customer, Staff, Ai or System).
+const needsYou = await norbix.hub.support.getSupportCases({
+  projectId: 'pr_3dmq99Q8Qqk93jitChgNGW',
+  needsCustomer: true,
+});
 // → typed as CodeMashHub2.GetSupportCasesResponse
 ```
 

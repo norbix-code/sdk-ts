@@ -1323,6 +1323,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "GetMarketplaceListingTools": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "GetMarketplaceListings": {
     "requiresAuth": true,
     "returnsBytes": false
