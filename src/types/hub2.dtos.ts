@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-16 00:08:33
+Date: 2026-12-17 05:58:00
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -9415,6 +9415,9 @@ export module CodeMashHub2 {
     public apiHost?: string;
 
     // @DataMember
+    public createdOn?: string;
+
+    // @DataMember
     public description?: string;
 
     // @DataMember
@@ -9576,6 +9579,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public uniqueName: string;
+
+    // @DataMember
+    public createdOn?: string;
 
     // @DataMember
     public primaryRegion?: ProjectRegionDto;
@@ -9977,6 +9983,7 @@ export module CodeMashHub2 {
     public roles?: string[];
     public pushDevices?: string[];
     public tags?: string[];
+    public provider?: string;
     public status: AuthStatus;
     public createdOn: string;
     public modifiedOn: string;
@@ -12547,6 +12554,12 @@ export module CodeMashHub2 {
     public error?: string;
 
     // @DataMember
+    public errorCode?: string;
+
+    // @DataMember
+    public errorText?: string;
+
+    // @DataMember
     public vendorRequestId?: string;
 
     // @DataMember
@@ -14609,6 +14622,9 @@ export module CodeMashHub2 {
     public testOfIntegrationId?: string;
 
     // @DataMember
+    public transactionalKind?: string;
+
+    // @DataMember
     public templateIsSystem: boolean;
 
     public constructor(init?: Partial<EmailCampaignDto>) {
@@ -14648,6 +14664,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public testOfIntegrationId?: string;
+
+    // @DataMember
+    public transactionalKind?: string;
 
     public constructor(init?: Partial<EmailCampaignListProjection>) {
       (Object as any).assign(this, init);
@@ -15003,6 +15022,15 @@ export module CodeMashHub2 {
 
     // @DataMember
     public transactionalKind?: string;
+
+    // @DataMember
+    public templateId?: string;
+
+    // @DataMember
+    public templateName?: string;
+
+    // @DataMember
+    public env?: string;
 
     public constructor(init?: Partial<EmailCampaignBatchNotificationDto>) {
       super(init);
@@ -35096,6 +35124,10 @@ export module CodeMashHub2 {
     /** @description Contact tags; the contact carries any of them. */
     // @ApiMember(Description="Contact tags; the contact carries any of them.")
     public tags?: string[];
+
+    /** @description Exact contact ids (ct_…) or login ids (usr_…), at most 200: the contacts with any of them, with their names. Use it to show a name next to the usr_… ids of runs or per-user folders in one call; set pageSize to the number of ids. */
+    // @ApiMember(Description="Exact contact ids (ct_…) or login ids (usr_…), at most 200: the contacts with any of them, with their names. Use it to show a name next to the usr_… ids of runs or per-user folders in one call; set pageSize to the number of ids.")
+    public ids?: string[];
 
     public constructor(init?: Partial<GetAllContacts>) {
       super(init);
