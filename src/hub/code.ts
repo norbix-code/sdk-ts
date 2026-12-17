@@ -9,7 +9,7 @@ import { LogsModule } from './logs.js'; // @hand-written
  * to refresh this file from the DTO definitions.
  *
  * Group: code
- * Endpoints: 76
+ * Endpoints: 77
  */
 export class CodeModule {
   constructor(private readonly transport: Transport) {}
@@ -237,6 +237,30 @@ export class CodeModule {
       method: 'GET',
       request,
       pathParams: ['ListingViewId', 'FunctionKey'],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * GET /{version}/code/marketplace/listings/{ListingViewId}/tools
+   * Request DTO: GetMarketplaceListingTools
+   *
+   * A listing's tools, one page at a time, before any connection exists: a
+   * Composio listing's toolkit tools (key, name, one line, read-only or not)
+   * or another listing's functions. Sorted by key; pass the last key as
+   * `startingAfter` for the next page, `prefix` to narrow by key or name.
+   */
+  getMarketplaceListingTools = (
+    request: Partial<CodeMashHub2.GetMarketplaceListingTools> = {} as Partial<CodeMashHub2.GetMarketplaceListingTools>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.GetMarketplaceListingToolsResponse> => {
+    return this.transport.send<CodeMashHub2.GetMarketplaceListingToolsResponse>({
+      target: 'hub',
+      path: '/{version}/code/marketplace/listings/{ListingViewId}/tools',
+      method: 'GET',
+      request,
+      pathParams: ['ListingViewId'],
       scope: 'project',
       ...options,
     });

@@ -776,6 +776,8 @@ const composio = await norbix.hub.code.getMarketplaceListings({
 });
 ```
 
+A listing's tools before you connect it: `getMarketplaceListingTools({ listingViewId, prefix, pageSize, startingAfter })` pages them by key (`tools`, `total`, `hasMore`).
+
 → [`docs/hub/code.md`](./docs/hub/code.md#composio-listings-and-discovery)
 
 <!-- END: COMPOSIO -->
