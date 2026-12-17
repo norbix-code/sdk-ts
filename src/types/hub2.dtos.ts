@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-17 05:58:00
+Date: 2026-12-17 09:44:59
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -12288,6 +12288,25 @@ export module CodeMashHub2 {
   }
 
   // @DataContract
+  export class MarketplaceDiscoveryToolDto {
+    // @DataMember
+    public key: string;
+
+    // @DataMember
+    public name?: string;
+
+    // @DataMember
+    public description?: string;
+
+    // @DataMember
+    public readOnly: boolean;
+
+    public constructor(init?: Partial<MarketplaceDiscoveryToolDto>) {
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
   export class MarketplaceAccessCustomPolicyDto {
     // @DataMember
     public policyId: string;
@@ -12629,25 +12648,6 @@ export module CodeMashHub2 {
     ComposioKey = 'ComposioKey',
     SignIn = 'SignIn',
     Validation = 'Validation',
-  }
-
-  // @DataContract
-  export class MarketplaceDiscoveryToolDto {
-    // @DataMember
-    public key: string;
-
-    // @DataMember
-    public name?: string;
-
-    // @DataMember
-    public description?: string;
-
-    // @DataMember
-    public readOnly: boolean;
-
-    public constructor(init?: Partial<MarketplaceDiscoveryToolDto>) {
-      (Object as any).assign(this, init);
-    }
   }
 
   // @DataContract
@@ -15419,6 +15419,13 @@ export module CodeMashHub2 {
     Mcp = 'Mcp',
   }
 
+  export enum SupportMessageAuthorKind {
+    Customer = 'Customer',
+    Staff = 'Staff',
+    Ai = 'Ai',
+    System = 'System',
+  }
+
   // @DataContract
   export class SupportCaseDto implements IHasViewId {
     // @DataMember
@@ -15503,6 +15510,9 @@ export module CodeMashHub2 {
     public lastMessageOn?: number;
 
     // @DataMember
+    public lastMessageAuthorKind?: SupportMessageAuthorKind;
+
+    // @DataMember
     public attachmentCount: number;
 
     // @DataMember
@@ -15514,13 +15524,6 @@ export module CodeMashHub2 {
     public constructor(init?: Partial<SupportCaseDto>) {
       (Object as any).assign(this, init);
     }
-  }
-
-  export enum SupportMessageAuthorKind {
-    Customer = 'Customer',
-    Staff = 'Staff',
-    Ai = 'Ai',
-    System = 'System',
   }
 
   // @DataContract
@@ -15641,6 +15644,9 @@ export module CodeMashHub2 {
 
     // @DataMember
     public lastMessageOn?: number;
+
+    // @DataMember
+    public lastMessageAuthorKind?: SupportMessageAuthorKind;
 
     // @DataMember
     public source?: SupportCaseSource;
@@ -17681,6 +17687,23 @@ export module CodeMashHub2 {
     public list?: PaginatedResponse<MarketplaceListingProjection>;
 
     public constructor(init?: Partial<GetMarketplaceListingsResponse>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+  }
+
+  // @DataContract
+  export class GetMarketplaceListingToolsResponse extends ResponseBase {
+    // @DataMember
+    public tools: IReadOnlyList<MarketplaceDiscoveryToolDto>;
+
+    // @DataMember
+    public total: number;
+
+    // @DataMember
+    public hasMore: boolean;
+
+    public constructor(init?: Partial<GetMarketplaceListingToolsResponse>) {
       super(init);
       (Object as any).assign(this, init);
     }
@@ -30274,6 +30297,42 @@ export module CodeMashHub2 {
     }
   }
 
+  // @Route("/{version}/code/marketplace/listings/{ListingViewId}/tools", "GET")
+  export class GetMarketplaceListingTools
+    extends CodeMashRequestBase
+    implements IReturn<GetMarketplaceListingToolsResponse>
+  {
+    /** @description Listing view id (ml_…), from get_marketplace_listings. */
+    // @ApiMember(Description="Listing view id (ml_…), from get_marketplace_listings.", IsRequired=true)
+    public listingViewId: string;
+
+    /** @description Tools per page, 1 to 100 (default 25). */
+    // @ApiMember(Description="Tools per page, 1 to 100 (default 25).")
+    public pageSize?: number;
+
+    /** @description The key of the last tool of the previous page; empty for the first page. */
+    // @ApiMember(Description="The key of the last tool of the previous page; empty for the first page.")
+    public startingAfter?: string;
+
+    /** @description Only tools whose key or name starts with this text (any case), e.g. GMAIL_FETCH or send. */
+    // @ApiMember(Description="Only tools whose key or name starts with this text (any case), e.g. GMAIL_FETCH or send.")
+    public prefix?: string;
+
+    public constructor(init?: Partial<GetMarketplaceListingTools>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'GetMarketplaceListingTools';
+    }
+    public getMethod() {
+      return 'GET';
+    }
+    public createResponse() {
+      return new GetMarketplaceListingToolsResponse();
+    }
+  }
+
   // @Route("/{version}/code/marketplace/listings/{ListingViewId}/install-workflow", "POST")
   // @DataContract
   export class InstallMarketplaceWorkflow
@@ -37592,6 +37651,13 @@ export module CodeMashHub2 {
   // @Route("/{version}/support/cases", "GET")
   export class GetSupportCases extends RequestBase implements IReturn<GetSupportCasesResponse> {
     public pagingArgs?: PagingArgs;
+    /** @description Only the cases of this project; empty = every case of the account */
+    // @ApiMember(Description="Only the cases of this project; empty = every case of the account")
+    public projectId?: string;
+
+    /** @description Only the cases that wait for you: a question or reply from Norbix, or a solved case to confirm and close */
+    // @ApiMember(Description="Only the cases that wait for you: a question or reply from Norbix, or a solved case to confirm and close")
+    public needsCustomer?: boolean;
 
     public constructor(init?: Partial<GetSupportCases>) {
       super(init);
