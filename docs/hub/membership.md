@@ -1062,6 +1062,13 @@ const norbix = new Norbix();
 const result = await norbix.hub.membership.getAllContacts({
   // See CodeMash type for the full request shape.
 });
+
+// Names for the ids a screen shows (run rows, per-user folders): `ids` takes
+// contact ids (ct_…) or login ids (usr_…), at most 200, matched exactly.
+const named = await norbix.hub.membership.getAllContacts({
+  ids: ['ct_3dmq99Q8Qqk93jitChgNGW', 'usr_2R5So1Lbfc7MNr5lkY522S'],
+  pageSize: 2,
+});
 // → typed as CodeMashHub2.GetAllContactsResponse
 ```
 
