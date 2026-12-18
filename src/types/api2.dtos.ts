@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-17 05:57:59
+Date: 2026-12-18 13:13:07
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -3064,6 +3064,12 @@ export module CodeMashApi2 {
   export class EmailCampaignBatchDto extends CampaignBatchDto {
     // @DataMember
     public recipients?: EmailRecipientsDto;
+
+    // @DataMember
+    public messageCount?: number;
+
+    // @DataMember
+    public lastMessageOn?: string;
 
     public constructor(init?: Partial<EmailCampaignBatchDto>) {
       super(init);
