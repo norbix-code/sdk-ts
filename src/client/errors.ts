@@ -313,7 +313,8 @@ function toItem(e: unknown): NorbixErrorItem {
   const meta = (w.context ?? w.meta) as Record<string, string | null> | null | undefined;
   return {
     errorCode: textOrUndefined(w.errorCode),
-    fieldName: textOrUndefined(w.fieldName),
+    // The gateway names the field of a schema error in the error's context.
+    fieldName: textOrUndefined(w.fieldName) ?? textOrUndefined(meta?.['FieldName']),
     message: textOrUndefined(w.message),
     meta: meta ?? undefined,
   };

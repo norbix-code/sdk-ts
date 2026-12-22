@@ -49,6 +49,20 @@ function call(
 }
 
 describe('Construction', () => {
+  it('refuses the address options the README used to name, instead of calling norbix.ai', () => {
+    const fetchImpl = fakeFetch({});
+    const build = () =>
+      new Norbix({
+        projectId: 'p',
+        apiKey: 'k',
+        fetch: fetchImpl,
+        ...{ apiBaseUrl: 'http://localhost:5002', hubBaseUrl: 'http://localhost:5001' },
+      });
+
+    expect(build).toThrow(NorbixError);
+    expect(build).toThrow(/`apiBaseUrl` and `hubBaseUrl`.*`baseUrl: \{ api, hub \}`/);
+  });
+
   it('throws without projectId or NORBIX_PROJECT_ID', () => {
     expect(() => new Norbix({ apiKey: 'k', fetch: fakeFetch({}) })).toThrow(/projectId/);
   });
