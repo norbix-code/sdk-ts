@@ -49,6 +49,8 @@ export interface NorbixConfig {
    * Long-lived API key, typically used for service-to-service calls. The SDK
    * sends it as `Authorization: Bearer <apiKey>` until a JWT bearer token
    * takes over (set explicitly or via `login`). Falls back to `NORBIX_API_KEY`.
+   * When that token is cleared again (`logout()`), the key is not used either:
+   * a signed-out person's client never runs with the key. `setApiKey` sets one again.
    */
   apiKey?: string;
 
