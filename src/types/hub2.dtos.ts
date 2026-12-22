@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-18 13:13:07
+Date: 2026-12-22 12:47:55
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5001
@@ -1175,6 +1175,10 @@ export module CodeMashHub2 {
     public authMode?: CloudAuthMode;
 
     public webhookPackageName: string;
+    /** @description Required: the email of the service account the Pub/Sub push subscription uses for authentication (…gserviceaccount.com). Norbix accepts a notification only when its token was signed for this account and its audience is the integration's webhook URL. It may differ from serviceAccountEmail, which reads Google Play. */
+    // @ApiMember(Description="Required: the email of the service account the Pub/Sub push subscription uses for authentication (…gserviceaccount.com). Norbix accepts a notification only when its token was signed for this account and its audience is the integration's webhook URL. It may differ from serviceAccountEmail, which reads Google Play.")
+    public pushServiceAccountEmail: string;
+
     public merchantId?: string;
     public merchantName?: string;
     public gateway?: string;
@@ -3347,6 +3351,7 @@ export module CodeMashHub2 {
 
   export class GoogleInAppPaymentIntegrationDto extends PaymentsIntegrationDto {
     public webhookPackageName?: string;
+    public pushServiceAccountEmail?: string;
     public merchantId?: string;
     public merchantName?: string;
     public gateway?: string;
@@ -7255,9 +7260,9 @@ export module CodeMashHub2 {
     // @ApiMember(Description="^[A-Za-z_][A-Za-z0-9_]{0,63}$, unique in the definition.", IsRequired=true)
     public id: string;
 
-    /** @description email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach */
+    /** @description email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach | files.delete */
     // @DataMember
-    // @ApiMember(Description="email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach", IsRequired=true)
+    // @ApiMember(Description="email.send | sms.send | push.send | code.invoke | webhook.call | sse.publish | marketplace.invoke | condition | transform | log | delay | wait | parallel | join | workflow.start | database.find | database.insert | database.update | database.replace | database.delete | ai.invoke | foreach | files.delete", IsRequired=true)
     public kind: string;
 
     // @DataMember
@@ -9473,6 +9478,9 @@ export module CodeMashHub2 {
     public emailClickTracking: boolean;
 
     // @DataMember
+    public maxUploadSizeMb?: number;
+
+    // @DataMember
     public environmentAdminUrls?: ProjectEnvironmentAdminUrlDto[];
 
     // @DataMember
@@ -11120,7 +11128,9 @@ export module CodeMashHub2 {
     }
   }
 
-  export interface IAiPartialResult {}
+  export interface IAiPartialResult {
+    hasPartialResult: boolean;
+  }
 
   // @DataContract
   export class EndUserOwnRecordsRowDto {
@@ -27877,6 +27887,32 @@ export module CodeMashHub2 {
     }
   }
 
+  /** @description Changes the biggest file the project accepts, 1 to 5120 MB (500 MB until you change it). A bigger upload is refused when it is committed, and an import from a link stops at the limit. */
+  // @Route("/{version}/files/settings/max-upload-size", "PATCH")
+  // @Api(Description="Changes the biggest file the project accepts, 1 to 5120 MB (500 MB until you change it). A bigger upload is refused when it is committed, and an import from a link stops at the limit.")
+  export class UpdateFilesMaxUploadSize
+    extends CodeMashRequestBase
+    implements IReturn<EmptyResponse>
+  {
+    /** @description The limit for one file, in MB: 1 to 5120. */
+    // @ApiMember(Description="The limit for one file, in MB: 1 to 5120.", IsRequired=true)
+    public maxUploadSizeMb: number;
+
+    public constructor(init?: Partial<UpdateFilesMaxUploadSize>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'UpdateFilesMaxUploadSize';
+    }
+    public getMethod() {
+      return 'PATCH';
+    }
+    public createResponse() {
+      return new EmptyResponse();
+    }
+  }
+
   // @Route("/{version}/files/integrations/{Id}", "DELETE")
   export class DeleteFilesIntegrationRequest
     extends CodeMashRequestBase
@@ -35696,8 +35732,8 @@ export module CodeMashHub2 {
     // @ApiMember(Description="The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.", IsRequired=true)
     public fileContentType: string;
 
-    /** @description Optional. How long the link works, in seconds (default 15 minutes). */
-    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    /** @description Optional. How long the link works, in seconds (default 15 minutes, 3600 at most). */
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).")
     public expirationSeconds?: number;
 
     public constructor(init?: Partial<RequestFileUploadLink>) {

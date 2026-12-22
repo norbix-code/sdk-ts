@@ -6,7 +6,7 @@ import type { CodeMashHub2 } from '../types/hub2.dtos.js';
  * to refresh this file from the DTO definitions.
  *
  * Group: files
- * Endpoints: 25
+ * Endpoints: 26
  */
 export class FilesModule {
   constructor(private readonly transport: Transport) {}
@@ -479,6 +479,25 @@ export class FilesModule {
       target: 'hub',
       path: '/{version}/files/folder',
       method: 'GET',
+      request,
+      pathParams: [],
+      scope: 'project',
+      ...options,
+    });
+  };
+
+  /**
+   * PATCH /{version}/files/settings/max-upload-size
+   * Request DTO: UpdateFilesMaxUploadSize
+   */
+  updateFilesMaxUploadSize = (
+    request: Partial<CodeMashHub2.UpdateFilesMaxUploadSize> = {} as Partial<CodeMashHub2.UpdateFilesMaxUploadSize>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashHub2.EmptyResponse> => {
+    return this.transport.send<CodeMashHub2.EmptyResponse>({
+      target: 'hub',
+      path: '/{version}/files/settings/max-upload-size',
+      method: 'PATCH',
       request,
       pathParams: [],
       scope: 'project',
