@@ -11128,9 +11128,7 @@ export module CodeMashHub2 {
     }
   }
 
-  export interface IAiPartialResult {
-    hasPartialResult: boolean;
-  }
+  export interface IAiPartialResult {}
 
   // @DataContract
   export class EndUserOwnRecordsRowDto {
