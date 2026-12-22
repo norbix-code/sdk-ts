@@ -1,6 +1,6 @@
 // @ts-nocheck
 /* Options:
-Date: 2026-12-18 13:13:07
+Date: 2026-12-22 12:47:54
 Version: 10.20
 Tip: To override a DTO option, remove "//" prefix before updating
 BaseUrl: http://localhost:5002
@@ -10310,8 +10310,8 @@ export module CodeMashApi2 {
     // @ApiMember(Description="The file's media type, e.g. image/png or video/mp4. Send the same value as the PUT's Content-Type header.", IsRequired=true)
     public fileContentType: string;
 
-    /** @description Optional. How long the link works, in seconds (default 15 minutes). */
-    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes).")
+    /** @description Optional. How long the link works, in seconds (default 15 minutes, 3600 at most). */
+    // @ApiMember(Description="Optional. How long the link works, in seconds (default 15 minutes, 3600 at most).")
     public expirationSeconds?: number;
 
     public constructor(init?: Partial<RequestFileUploadLink>) {

@@ -630,4 +630,19 @@ describe('hub.files', () => {
     expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
     expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
   });
+
+  it('updateFilesMaxUploadSize: PATCH /{version}/files/settings/max-upload-size, the limit in the body', async () => {
+    const expected = expectedUrl({
+      baseUrl: 'https://hub.norbix.io',
+      path: '/{version}/files/settings/max-upload-size',
+      version: 'v2',
+      stub: {},
+    });
+    const { norbix, mock } = makeClient({});
+    await norbix.hub.files.updateFilesMaxUploadSize({ maxUploadSizeMb: 1024 });
+    expect(mock.lastCall?.method).toBe('PATCH');
+    expect(mock.lastCall?.url).toBe(expected);
+    expect(JSON.parse(String(mock.lastCall?.body))).toEqual({ maxUploadSizeMb: 1024 });
+    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
+  });
 });

@@ -2471,6 +2471,10 @@
     "requiresAuth": true,
     "returnsBytes": false
   },
+  "UpdateFilesMaxUploadSize": {
+    "requiresAuth": true,
+    "returnsBytes": false
+  },
   "UpdateManyRecords": {
     "requiresAuth": true,
     "returnsBytes": false

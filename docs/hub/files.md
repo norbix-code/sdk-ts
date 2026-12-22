@@ -35,6 +35,7 @@ Accessed as `norbix.hub.files` on the [`Norbix`](../../README.md#authentication)
 | [`makeFolderPublic`](#makefolderpublic)                         | `POST`   | `/{version}/files/folder/public`                | `project` |
 | [`getFile`](#getfile)                                           | `GET`    | `/{version}/files/item`                         | `project` |
 | [`getFolderFiles`](#getfolderfiles)                             | `GET`    | `/{version}/files/folder`                       | `project` |
+| [`updateFilesMaxUploadSize`](#updatefilesmaxuploadsize)         | `PATCH`  | `/{version}/files/settings/max-upload-size`     | `project` |
 
 ## Reference
 
@@ -582,6 +583,25 @@ const result = await norbix.hub.files.getFolderFiles({
   // See CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.GetFolderFilesResponse
+```
+
+[↑ Top](#endpoints)
+
+### updateFilesMaxUploadSize
+
+`PATCH` `/{version}/files/settings/max-upload-size`
+
+Set the biggest file the project accepts, for every environment: `maxUploadSizeMb`, 1 to 5120 (5 GB). A bigger upload is refused when it is committed (`CM-ERRORS-FILES-035`), and an import from a link stops at the limit. The current value is `maxUploadSizeMb` on the project (`ProjectDto`); none means 500.
+
+**Request DTO**: `CodeMashHub2.UpdateFilesMaxUploadSize`
+**Response**: `CodeMashHub2.EmptyResponse`
+
+```ts
+import { Norbix } from '@norbix.ai/ts';
+
+const norbix = new Norbix();
+
+await norbix.hub.files.updateFilesMaxUploadSize({ maxUploadSizeMb: 1024 });
 ```
 
 [↑ Top](#endpoints)
