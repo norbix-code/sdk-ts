@@ -106,6 +106,7 @@ export class Norbix {
       );
     }
 
+    refuseOldBaseUrlOptions(config);
     const baseUrlApi = config.baseUrl?.api ?? env.apiUrl ?? DEFAULT_BASE_URL_API;
     const baseUrlHub = config.baseUrl?.hub ?? env.hubUrl ?? DEFAULT_BASE_URL_HUB;
     assertHttpUrl('baseUrl.api', baseUrlApi);
@@ -518,6 +519,21 @@ export class Norbix {
     // We pass envSource={} to guarantee this new instance is derived only from explicit inputs.
     return new Norbix(next, { envSource: {} });
   }
+}
+
+/**
+ * The README named these two options until 4.100.0, but the client never read
+ * them: plain JavaScript got no error, and every call, with its key or token,
+ * went to norbix.ai instead of the caller's own installation.
+ */
+function refuseOldBaseUrlOptions(config: NorbixConfig): void {
+  const wrong = ['apiBaseUrl', 'hubBaseUrl'].filter((name) => name in config);
+  if (wrong.length === 0) return;
+  throw new NorbixError({
+    message: `Norbix: unknown option ${wrong.map((name) => `\`${name}\``).join(' and ')}. Set the address with \`baseUrl: { api, hub }\`, or with NORBIX_API_URL and NORBIX_HUB_URL.`,
+    status: 0,
+    code: 'NORBIX_CONFIG',
+  });
 }
 
 /** Cookie-octets of RFC 6265, narrowed to what a session id can hold. Rejects `;`, CR, LF, spaces. */
