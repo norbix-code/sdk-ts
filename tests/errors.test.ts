@@ -74,6 +74,32 @@ describe('errors from the gateway', () => {
     expect(err.body).toMatchObject({ responseStatus: { isSuccess: false } });
   });
 
+  it('a schema error names its field, which the gateway sends in the context', async () => {
+    const { norbix } = clientAnswering({
+      status: 400,
+      body: {
+        responseStatus: {
+          isSuccess: false,
+          errors: [
+            {
+              message: "Field 'title' is invalid: a value is required",
+              errorCode: 'CM-ERRORS-DATABASE-030',
+              context: { FieldName: 'title', Keyword: 'required' },
+            },
+          ],
+        },
+      },
+    });
+
+    const err = (await aCall(norbix).catch((e: unknown) => e)) as NorbixError;
+    expect(err.errors[0]).toEqual({
+      message: "Field 'title' is invalid: a value is required",
+      errorCode: 'CM-ERRORS-DATABASE-030',
+      fieldName: 'title',
+      meta: { FieldName: 'title', Keyword: 'required' },
+    });
+  });
+
   // (b) HTTP 200 with isSuccess: false
   it('a 200 that says isSuccess=false fails with the gateway message', async () => {
     const { norbix } = clientAnswering({
