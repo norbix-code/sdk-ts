@@ -179,6 +179,8 @@ const norbix = new Norbix({ projectId: 'proj_123' });
 const { userId } = await norbix.login({ userName: 'alice@team.io', password: 'secret' }); // usr_…
 ```
 
+**After a sign-out the API key is not used.** A server app often has `NORBIX_API_KEY` in its environment and also builds a client for a person (`bearerToken`, or `login`). When that person's token is cleared with `norbix.logout()` or `norbix.setBearerToken(undefined)`, the client drops its API key too. Calls that need a sign-in then throw `NORBIX_NOT_AUTHENTICATED` and send nothing, `isAuthenticated()` is `false`, and open routes go out with no `Authorization` header. So a signed-out person can never read data with the server's key. To use a key again, call `norbix.setApiKey(key)`; to sign in again, call `login` or `setBearerToken(token)`. A client that never held a token is not changed: `logout()` on a key-only client keeps the key.
+
 #### Sessions
 
 A project user's sign-in lives a **sliding 12 hours**, or a **sliding 30 days** with `rememberMe: true`, and never more than **90 days** from the sign-in. "Sliding" means each use moves the end, so an idle sign-in ends 6–12 hours (or 15–30 days) after its last call. A social sign-in counts as remembered.
