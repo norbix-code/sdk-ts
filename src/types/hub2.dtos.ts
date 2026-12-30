@@ -15614,6 +15614,9 @@ export module CodeMashHub2 {
     public addedOn: number;
 
     // @DataMember
+    public messageId?: string;
+
+    // @DataMember
     public addedByYou: boolean;
 
     // @DataMember
@@ -37806,6 +37809,7 @@ export module CodeMashHub2 {
   // @Route("/{version}/support/cases/{CaseId}/attachments", "POST")
   export class AddSupportCaseAttachmentRequest extends RequestBase implements IReturn<IdResponse> {
     public caseId: string;
+    public messageId?: string;
 
     public constructor(init?: Partial<AddSupportCaseAttachmentRequest>) {
       super(init);
