@@ -265,26 +265,52 @@ export class Norbix {
   }
 
   /**
-   * Clear the JWT bearer token. If an `apiKey` was configured, the client
-   * falls back to it; otherwise subsequent calls throw NORBIX_NOT_AUTHENTICATED.
+   * Clear the JWT bearer token: the person is signed out of this client.
+   *
+   * A client that held a person's token does not fall back to its API key
+   * (`apiKey` or `NORBIX_API_KEY`): the key is dropped with the token, and the
+   * next call throws NORBIX_NOT_AUTHENTICATED until `login`, `setBearerToken`
+   * or `setApiKey`. A client that never held a token is not changed.
    *
    * Local only: nothing is sent to the server. To end a cookie session on the
    * server, call `norbix.api.auth.signOut()`.
    */
   logout(): void {
-    this.cfg.bearerToken = undefined;
+    this.clearBearerToken();
   }
 
-  /** Replace the bearer token without rebuilding the client. */
+  /**
+   * Replace the bearer token without rebuilding the client. Nothing
+   * (`undefined` or `''`) on a client that holds a token is the same as `logout()`.
+   */
   setBearerToken(token: string | undefined): void {
     if (token) this.assertNoAuthMode('setBearerToken()');
+    else if (this.cfg.bearerToken) {
+      this.clearBearerToken();
+      return;
+    }
     this.cfg.bearerToken = token;
   }
 
-  /** Replace the API key without rebuilding the client. */
+  /**
+   * Replace the API key without rebuilding the client. After a sign-out
+   * (`logout()`) it is what makes the client use a key again.
+   */
   setApiKey(apiKey: string | undefined): void {
     if (apiKey) this.assertNoAuthMode('setApiKey()');
     this.cfg.apiKey = apiKey;
+  }
+
+  /**
+   * A sign-out. When the client held a person's token, the API key goes with
+   * it: every reader of the key (the transport, `isAuthenticated`, `sse`,
+   * `aiChat`, `inbox`, `with`) then finds no credentials, so no call can run
+   * with the server's key in place of the person. A client that never held a
+   * token keeps its key.
+   */
+  private clearBearerToken(): void {
+    if (this.cfg.bearerToken) this.cfg.apiKey = undefined;
+    this.cfg.bearerToken = undefined;
   }
 
   /**

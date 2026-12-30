@@ -310,7 +310,8 @@ describe('login / logout', () => {
     expect(JSON.parse(bodyText!).provider).toBe('credentials');
   });
 
-  it('logout() reverts to the configured apiKey', async () => {
+  // More cases in tests/person-client.test.ts.
+  it('logout() does not fall back to the configured apiKey', async () => {
     let captured: { url: string; init: RequestInit } | undefined;
     const norbix = new Norbix({
       apiKey: 'srv-key',
@@ -324,8 +325,11 @@ describe('login / logout', () => {
       }),
     });
     norbix.logout();
-    await call(norbix, 'hub', 'account', 'getAccountStatus');
-    expect(new Headers(captured!.init.headers).get('Authorization')).toBe('Bearer srv-key');
+    expect(norbix.isAuthenticated()).toBe(false);
+    await expect(call(norbix, 'hub', 'account', 'getAccountStatus')).rejects.toMatchObject({
+      code: 'NORBIX_NOT_AUTHENTICATED',
+    });
+    expect(captured).toBeUndefined();
   });
 
   it('logout() with no apiKey leaves the client unauthenticated', async () => {
