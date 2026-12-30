@@ -349,6 +349,29 @@ describe('hub.support', () => {
     expect(part.name).toBe('app.log');
     expect(part.type).toBe('text/plain');
     expect(await part.text()).toBe('line one');
+    expect(form.get('messageId')).toBeNull();
+  });
+
+  it('addSupportCaseAttachment sends the messageId as a form field', async () => {
+    let sent: { url: string; init?: RequestInit } | undefined;
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      sent = { url, init };
+      return new Response(JSON.stringify({ id: 'supf_2' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+    const { norbix } = makeClient({ fetch: fetchImpl });
+    await norbix.hub.support.addSupportCaseAttachment({
+      caseId: 'case_1',
+      file: new Uint8Array([0x89, 0x50, 0x4e, 0x47]),
+      fileName: 'screen.png',
+      contentType: 'image/png',
+      messageId: 'msg_1',
+    });
+    const form = sent?.init?.body as FormData;
+    expect(form.get('messageId')).toBe('msg_1');
+    expect(sent?.url).not.toContain('messageId');
   });
 
   it('downloadSupportCaseAttachment hands back the bytes', async () => {

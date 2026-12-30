@@ -227,23 +227,27 @@ export class SupportModule {
    * `@hand-written` block): the route takes `multipart/form-data` with one
    * file part, which the generated JSON method cannot send.
    *
-   * Adds one file to a support case. At most 10 MB per file and 20 files per
-   * case; allowed: txt log md json xml yaml yml csv jpg jpeg png gif webp pdf
-   * doc docx xls xlsx ppt pptx odt ods zip. Answers `{ id }` (`supf_…`).
+   * Adds one screenshot to a support case, or to one of your messages on it
+   * (`messageId`). PNG or JPEG only (checked by the file's first bytes); at
+   * most 5 MB per picture, 5 per message (the case's opening counts as one)
+   * and 25 per case. The server re-encodes the picture and drops all metadata.
+   * Answers `{ id }` (`supf_…`).
    */
   addSupportCaseAttachment = (
     request: {
       caseId: string;
       /** The file's bytes. */
       file: Blob | Uint8Array | ArrayBuffer;
-      /** The file name shown on the case, with its extension (`app.log`). */
+      /** The file name shown on the case (`screen.png`); the server sets the extension from the bytes. */
       fileName: string;
-      /** e.g. `text/plain`; defaults to the Blob's own type, else `application/octet-stream`. */
+      /** e.g. `image/png`; defaults to the Blob's own type, else `application/octet-stream`. */
       contentType?: string;
+      /** Optional: the id of your message (returned by `appendSupportCaseMessage`) the picture belongs to. */
+      messageId?: string;
     },
     options: RequestOverrideOptions = {},
   ): Promise<CodeMashHub2.IdResponse> => {
-    const { file, fileName, contentType, ...pathFields } = request;
+    const { file, fileName, contentType, messageId, ...pathFields } = request;
     const type =
       contentType ||
       (typeof Blob !== 'undefined' && file instanceof Blob ? file.type : '') ||
@@ -256,6 +260,7 @@ export class SupportModule {
         : new Blob(file === undefined ? [] : [file as BlobPart], { type });
     const form = new FormData();
     form.append('file', blob, fileName);
+    if (messageId) form.append('messageId', messageId);
     return this.transport.send<CodeMashHub2.IdResponse>({
       target: 'hub',
       path: '/{version}/support/cases/{CaseId}/attachments',
