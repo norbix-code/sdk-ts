@@ -31,7 +31,6 @@ describe('api.public', () => {
     void mock;
     expect(typeof ns['getPublicProjectBrandAsset']).toBe('function');
     expect(typeof ns['getPublicProjectConfig']).toBe('function');
-    expect(typeof ns['getPublicProjectLegal']).toBe('function');
   });
 
   it('getPublicProjectBrandAsset: GET /{version}/public/projects/{ProjectId}/brand/{Kind}', async () => {
@@ -72,29 +71,6 @@ describe('api.public', () => {
         Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
       >
     )['public']!['getPublicProjectConfig']!;
-    await fn(stub);
-    expect(mock.lastCall).toBeDefined();
-    expect(mock.lastCall?.method).toBe('GET');
-    expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
-    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
-    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
-  });
-
-  it('getPublicProjectLegal: GET /{version}/public/projects/{ProjectId}/legal/{Kind}', async () => {
-    const stub = stubRequestForPath('/{version}/public/projects/{ProjectId}/legal/{Kind}');
-    const expected = expectedUrl({
-      baseUrl: 'https://api.norbix.io',
-      path: '/{version}/public/projects/{ProjectId}/legal/{Kind}',
-      version: 'v2',
-      stub,
-    });
-    const { norbix, mock } = makeClient({});
-    const fn = (
-      norbix.api as unknown as Record<
-        string,
-        Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
-      >
-    )['public']!['getPublicProjectLegal']!;
     await fn(stub);
     expect(mock.lastCall).toBeDefined();
     expect(mock.lastCall?.method).toBe('GET');

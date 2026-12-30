@@ -76,7 +76,6 @@ Accessed as `norbix.hub.account` on the [`Norbix`](../../README.md#authenticatio
 | [`enableProject`](#enableproject)                                             | `PATCH`  | `/{version}/account/projects/{projectId}/enable`                             | `project` |
 | [`updateProjectLanguages`](#updateprojectlanguages)                           | `PATCH`  | `/{version}/account/projects/{projectId}/settings/languages`                 | `project` |
 | [`checkProjectLanguages`](#checkprojectlanguages)                             | `POST`   | `/{version}/account/projects/{projectId}/settings/languages/check`           | `project` |
-| [`updateProjectLegalDocuments`](#updateprojectlegaldocuments)                 | `PATCH`  | `/{version}/account/projects/{projectId}/settings/legal`                     | `project` |
 | [`updateProjectUrl`](#updateprojecturl)                                       | `PATCH`  | `/{version}/account/projects/{projectId}/settings/url`                       | `project` |
 | [`updateProjectName`](#updateprojectname)                                     | `PATCH`  | `/{version}/account/projects/{projectId}/settings/name`                      | `project` |
 | [`updateProjectRegions`](#updateprojectregions)                               | `PATCH`  | `/{version}/account/projects/{projectId}/settings/regions`                   | `project` |
@@ -1671,29 +1670,6 @@ const result = await norbix.hub.account.checkProjectLanguages({
   // Other fields: see CodeMash type for the full request shape.
 });
 // → typed as CodeMashHub2.CheckProjectLanguagesResponse
-```
-
-[↑ Top](#endpoints)
-
-### updateProjectLegalDocuments
-
-`PATCH` `/{version}/account/projects/{projectId}/settings/legal`
-
-Update an existing item.
-
-**Request DTO**: `CodeMashHub2.UpdateProjectLegalDocuments`
-**Response**: `CodeMashHub2.EmptyResponse`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.hub.account.updateProjectLegalDocuments({
-  projectId: 'projectId-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashHub2.EmptyResponse
 ```
 
 [↑ Top](#endpoints)

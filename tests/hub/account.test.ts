@@ -93,7 +93,6 @@ describe('hub.account', () => {
     expect(typeof ns['enableProject']).toBe('function');
     expect(typeof ns['updateProjectLanguages']).toBe('function');
     expect(typeof ns['checkProjectLanguages']).toBe('function');
-    expect(typeof ns['updateProjectLegalDocuments']).toBe('function');
     expect(typeof ns['updateProjectUrl']).toBe('function');
     expect(typeof ns['updateProjectName']).toBe('function');
     expect(typeof ns['updateProjectRegions']).toBe('function');
@@ -1561,29 +1560,6 @@ describe('hub.account', () => {
     await fn(stub);
     expect(mock.lastCall).toBeDefined();
     expect(mock.lastCall?.method).toBe('POST');
-    expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
-    expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
-    expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');
-  });
-
-  it('updateProjectLegalDocuments: PATCH /{version}/account/projects/{projectId}/settings/legal', async () => {
-    const stub = stubRequestForPath('/{version}/account/projects/{projectId}/settings/legal');
-    const expected = expectedUrl({
-      baseUrl: 'https://hub.norbix.io',
-      path: '/{version}/account/projects/{projectId}/settings/legal',
-      version: 'v2',
-      stub,
-    });
-    const { norbix, mock } = makeClient({});
-    const fn = (
-      norbix.hub as unknown as Record<
-        string,
-        Record<string, (a?: unknown, o?: unknown) => Promise<unknown>>
-      >
-    )['account']!['updateProjectLegalDocuments']!;
-    await fn(stub);
-    expect(mock.lastCall).toBeDefined();
-    expect(mock.lastCall?.method).toBe('PATCH');
     expect(mock.lastCall?.url.startsWith(expected)).toBe(true);
     expect(mock.lastCall?.headers.get('Authorization')).toBe('Bearer test-token');
     expect(mock.lastCall?.headers.get('norbix-project-id')).toBe('test-project');

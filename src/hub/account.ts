@@ -1272,25 +1272,6 @@ export class AccountModule {
   };
 
   /**
-   * PATCH /{version}/account/projects/{projectId}/settings/legal
-   * Request DTO: UpdateProjectLegalDocuments
-   */
-  updateProjectLegalDocuments = (
-    request: Partial<CodeMashHub2.UpdateProjectLegalDocuments> = {} as Partial<CodeMashHub2.UpdateProjectLegalDocuments>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.EmptyResponse> => {
-    return this.transport.send<CodeMashHub2.EmptyResponse>({
-      target: 'hub',
-      path: '/{version}/account/projects/{projectId}/settings/legal',
-      method: 'PATCH',
-      request,
-      pathParams: ['projectId'],
-      scope: 'project',
-      ...options,
-    });
-  };
-
-  /**
    * PATCH /{version}/account/projects/{projectId}/settings/url
    * Request DTO: UpdateProjectUrl
    */

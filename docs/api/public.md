@@ -10,7 +10,6 @@ Accessed as `norbix.api.public` on the [`Norbix`](../../README.md#authentication
 | ----------------------------------------------------------- | ----- | ----------------------------------------------------- | --------- |
 | [`getPublicProjectBrandAsset`](#getpublicprojectbrandasset) | `GET` | `/{version}/public/projects/{ProjectId}/brand/{Kind}` | `project` |
 | [`getPublicProjectConfig`](#getpublicprojectconfig)         | `GET` | `/{version}/public/projects/{ProjectId}/config`       | `project` |
-| [`getPublicProjectLegal`](#getpublicprojectlegal)           | `GET` | `/{version}/public/projects/{ProjectId}/legal/{Kind}` | `project` |
 
 ## Reference
 
@@ -57,30 +56,6 @@ const result = await norbix.api.public.getPublicProjectConfig({
   // Other fields: see CodeMash type for the full request shape.
 });
 // → typed as CodeMashApi2.PublicProjectConfigDto
-```
-
-[↑ Top](#endpoints)
-
-### getPublicProjectLegal
-
-`GET` `/{version}/public/projects/{ProjectId}/legal/{Kind}`
-
-Fetch a single item by ID.
-
-**Request DTO**: `CodeMashApi2.GetPublicProjectLegal`
-**Response**: `CodeMashApi2.PublicLegalDocumentDto`
-
-```ts
-import { Norbix } from '@norbix.ai/ts';
-
-const norbix = new Norbix();
-
-const result = await norbix.api.public.getPublicProjectLegal({
-  ProjectId: 'ProjectId-here',
-  Kind: 'Kind-here',
-  // Other fields: see CodeMash type for the full request shape.
-});
-// → typed as CodeMashApi2.PublicLegalDocumentDto
 ```
 
 [↑ Top](#endpoints)
