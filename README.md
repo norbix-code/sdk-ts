@@ -297,16 +297,14 @@ Override the base URL when Norbix answers on a custom domain or runs locally. Pa
 const norbix = new Norbix({
   apiKey: process.env.NORBIX_API_KEY,
   projectId: 'proj_123',
-  apiBaseUrl: 'https://api.norbix.isidos.lt',
-  hubBaseUrl: 'https://hub.norbix.isidos.lt',
+  baseUrl: { api: 'https://api.example.com', hub: 'https://hub.example.com' },
 });
 
 // Local development against a Norbix instance on localhost
 const norbix = new Norbix({
   apiKey: 'sk_dev_local',
   projectId: 'proj_dev',
-  apiBaseUrl: 'http://localhost:5000',
-  hubBaseUrl: 'http://localhost:5001',
+  baseUrl: { api: 'http://localhost:5002', hub: 'http://localhost:5001' },
 });
 ```
 
@@ -318,8 +316,8 @@ NORBIX_PROJECT_ID=proj_123
 NORBIX_ACCOUNT_ID=acc_456            # optional, sent as the norbix-account-id header
 NORBIX_REGION=nb-eu-germany          # optional, pins requests to a Norbix region (see Regions)
 NORBIX_LANGUAGE=lt                   # optional, sent as Accept-Language (see Language)
-NORBIX_API_URL=https://api.norbix.ai            # override for a custom domain, e.g. https://api.norbix.isidos.lt
-NORBIX_HUB_URL=https://hub.norbix.ai            # override for a custom domain, e.g. https://hub.norbix.isidos.lt
+NORBIX_API_URL=https://api.norbix.ai            # override for a custom domain, e.g. https://api.example.com
+NORBIX_HUB_URL=https://hub.norbix.ai            # override for a custom domain, e.g. https://hub.example.com
 ```
 
 ```ts
