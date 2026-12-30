@@ -3814,17 +3814,6 @@ export module CodeMashApi2 {
     }
   }
 
-  export class PublicLegalDocumentDto {
-    public kind: string;
-    public title?: string;
-    public body: string;
-    public available: boolean;
-
-    public constructor(init?: Partial<PublicLegalDocumentDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
   // @DataContract
   export class IdResponse extends ResponseBase {
     // @DataMember
@@ -5145,29 +5134,6 @@ export module CodeMashApi2 {
     }
     public createResponse() {
       return new PublicProjectConfigDto();
-    }
-  }
-
-  // @Route("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")
-  export class GetPublicProjectLegal
-    extends RequestBase
-    implements IReturn<PublicLegalDocumentDto>
-  {
-    public projectId?: string;
-    public kind?: string;
-
-    public constructor(init?: Partial<GetPublicProjectLegal>) {
-      super(init);
-      (Object as any).assign(this, init);
-    }
-    public getTypeName() {
-      return 'GetPublicProjectLegal';
-    }
-    public getMethod() {
-      return 'GET';
-    }
-    public createResponse() {
-      return new PublicLegalDocumentDto();
     }
   }
 

@@ -49,23 +49,4 @@ export class PublicModule {
       ...options,
     });
   };
-
-  /**
-   * GET /{version}/public/projects/{ProjectId}/legal/{Kind}
-   * Request DTO: GetPublicProjectLegal
-   */
-  getPublicProjectLegal = (
-    request: Partial<CodeMashHub2.GetPublicProjectLegal> = {} as Partial<CodeMashHub2.GetPublicProjectLegal>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashHub2.PublicLegalDocumentDto> => {
-    return this.transport.send<CodeMashHub2.PublicLegalDocumentDto>({
-      target: 'hub',
-      path: '/{version}/public/projects/{ProjectId}/legal/{Kind}',
-      method: 'GET',
-      request,
-      pathParams: ['ProjectId', 'Kind'],
-      scope: 'optional',
-      ...options,
-    });
-  };
 }

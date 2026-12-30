@@ -351,10 +351,6 @@
     "requiresAuth": false,
     "returnsBytes": false
   },
-  "GetPublicProjectLegal": {
-    "requiresAuth": false,
-    "returnsBytes": false
-  },
   "GetPushCampaign": {
     "requiresAuth": true,
     "returnsBytes": false

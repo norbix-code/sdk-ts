@@ -49,23 +49,4 @@ export class PublicModule {
       ...options,
     });
   };
-
-  /**
-   * GET /{version}/public/projects/{ProjectId}/legal/{Kind}
-   * Request DTO: GetPublicProjectLegal
-   */
-  getPublicProjectLegal = (
-    request: Partial<CodeMashApi2.GetPublicProjectLegal> = {} as Partial<CodeMashApi2.GetPublicProjectLegal>,
-    options: RequestOverrideOptions = {},
-  ): Promise<CodeMashApi2.PublicLegalDocumentDto> => {
-    return this.transport.send<CodeMashApi2.PublicLegalDocumentDto>({
-      target: 'api',
-      path: '/{version}/public/projects/{ProjectId}/legal/{Kind}',
-      method: 'GET',
-      request,
-      pathParams: ['ProjectId', 'Kind'],
-      scope: 'optional',
-      ...options,
-    });
-  };
 }

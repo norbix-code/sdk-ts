@@ -1467,10 +1467,6 @@
     "requiresAuth": false,
     "returnsBytes": false
   },
-  "GetPublicProjectLegal": {
-    "requiresAuth": false,
-    "returnsBytes": false
-  },
   "GetPushCampaign": {
     "requiresAuth": true,
     "returnsBytes": false
@@ -2544,10 +2540,6 @@
     "returnsBytes": false
   },
   "UpdateProjectLanguages": {
-    "requiresAuth": true,
-    "returnsBytes": false
-  },
-  "UpdateProjectLegalDocuments": {
     "requiresAuth": true,
     "returnsBytes": false
   },

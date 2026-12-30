@@ -9496,12 +9496,6 @@ export module CodeMashHub2 {
     public aiChat?: ProjectAiSettingsDto;
 
     // @DataMember
-    public legalTermsMarkdown?: string;
-
-    // @DataMember
-    public legalPrivacyMarkdown?: string;
-
-    // @DataMember
     public environments: string[] = [];
 
     // @DataMember
@@ -16038,17 +16032,6 @@ export module CodeMashHub2 {
     }
   }
 
-  export class PublicLegalDocumentDto {
-    public kind: string;
-    public title?: string;
-    public body: string;
-    public available: boolean;
-
-    public constructor(init?: Partial<PublicLegalDocumentDto>) {
-      (Object as any).assign(this, init);
-    }
-  }
-
   // @DataContract
   export class CheckTriggerExecutionIdentityResponse extends ResponseBase {
     // @DataMember
@@ -20793,29 +20776,6 @@ export module CodeMashHub2 {
     }
   }
 
-  // @Route("/{version}/public/projects/{ProjectId}/legal/{Kind}", "GET")
-  export class GetPublicProjectLegal
-    extends RequestBase
-    implements IReturn<PublicLegalDocumentDto>
-  {
-    public projectId?: string;
-    public kind?: string;
-
-    public constructor(init?: Partial<GetPublicProjectLegal>) {
-      super(init);
-      (Object as any).assign(this, init);
-    }
-    public getTypeName() {
-      return 'GetPublicProjectLegal';
-    }
-    public getMethod() {
-      return 'GET';
-    }
-    public createResponse() {
-      return new PublicLegalDocumentDto();
-    }
-  }
-
   /** @description Check a trigger action's execution identity */
   // @Route("/{version}/triggers/execution-identity/check", "POST")
   // @Api(Description="Check a trigger action's execution identity")
@@ -22880,36 +22840,6 @@ export module CodeMashHub2 {
     }
     public createResponse() {
       return new CheckProjectLanguagesResponse();
-    }
-  }
-
-  /** @description Updates the project's public legal documents (Terms & Conditions, Privacy Policy) */
-  // @Route("/{version}/account/projects/{projectId}/settings/legal", "PATCH")
-  // @Api(Description="Updates the project's public legal documents (Terms & Conditions, Privacy Policy)")
-  export class UpdateProjectLegalDocuments
-    extends CodeMashRequestBase
-    implements IReturn<EmptyResponse>
-  {
-    /** @description Terms & Conditions document, Markdown. Null/empty clears it. */
-    // @ApiMember(Description="Terms & Conditions document, Markdown. Null/empty clears it.")
-    public termsMarkdown?: string;
-
-    /** @description Privacy Policy document, Markdown. Null/empty clears it. */
-    // @ApiMember(Description="Privacy Policy document, Markdown. Null/empty clears it.")
-    public privacyMarkdown?: string;
-
-    public constructor(init?: Partial<UpdateProjectLegalDocuments>) {
-      super(init);
-      (Object as any).assign(this, init);
-    }
-    public getTypeName() {
-      return 'UpdateProjectLegalDocuments';
-    }
-    public getMethod() {
-      return 'PATCH';
-    }
-    public createResponse() {
-      return new EmptyResponse();
     }
   }
 
