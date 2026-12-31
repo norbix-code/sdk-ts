@@ -509,6 +509,13 @@ export interface SocialBrowserSessionSignInResult {
 export type SocialBrowserSessionCompletion =
   | { kind: 'signedIn'; provider: string; result: SocialBrowserSessionSignInResult }
   | { kind: 'link'; provider: string; code: string }
+  | {
+      kind: 'mergeRequired';
+      provider: string;
+      ticket: string;
+      email?: string;
+      codeVerifier?: string;
+    }
   | { kind: 'error'; error: string; provider?: string }
   | { kind: 'none' };
 
@@ -525,8 +532,42 @@ export type SocialBrowserSessionCompletion =
 export type SocialReturn =
   | { kind: 'signIn'; provider: string; code: string }
   | { kind: 'link'; provider: string; code: string }
+  | { kind: 'mergeRequired'; provider: string; ticket: string; email?: string }
   | { kind: 'error'; error: string; provider?: string }
   | { kind: 'none' };
+
+/**
+ * The merge step of a social sign-in (`merge_required`, `CM-ERRORS-MEMBERSHIP-068`,
+ * HTTP 409): the provider proved an e-mail that one of the project's password
+ * accounts has but never verified. Show one password step for that account
+ * (`email` is masked, `k***@example.com`) and call
+ * `api.auth.mergeSocialSignIn(provider, { ticket, password, codeVerifier })`.
+ * The ticket lives 5 minutes and allows 5 password tries.
+ */
+export interface SocialMergeRequired {
+  provider: string;
+  ticket: string;
+  /** The existing account's e-mail, masked. */
+  email?: string;
+  /** The gateway's explanation. */
+  message?: string;
+  /** What the app does now, in words (`context.NextStep`). */
+  nextStep?: string;
+}
+
+/** The input of `api.auth.mergeSocialSignIn`. */
+export interface MergeSocialSignInInput {
+  /** The ticket from the `merge_required` answer. */
+  ticket: string;
+  /** The password of the existing account. */
+  password: string;
+  /**
+   * The PKCE verifier of the web start (`completeSocialSignIn` hands it back in
+   * its `mergeRequired` answer). Required when the start had a challenge; leave
+   * it out for a native (ID token) sign-in.
+   */
+  codeVerifier?: string;
+}
 
 /** What `api.membership.completeLinkIdentity(...)` answers. */
 export type LinkIdentityCompletion =
@@ -539,5 +580,18 @@ export type LinkIdentityCompletion =
 export type SocialSignInCompletion =
   | { kind: 'signedIn'; provider: string; result: SocialSignInResult }
   | { kind: 'link'; provider: string; code: string }
+  /**
+   * The merge step: ask for the existing account's password and call
+   * `mergeSocialSignIn(provider, { ticket, password, codeVerifier })`.
+   * `codeVerifier` is the PKCE verifier kept for this start (already taken
+   * out of `sessionStorage`); pass it on, the gateway needs it.
+   */
+  | {
+      kind: 'mergeRequired';
+      provider: string;
+      ticket: string;
+      email?: string;
+      codeVerifier?: string;
+    }
   | { kind: 'error'; error: string; provider?: string }
   | { kind: 'none' };

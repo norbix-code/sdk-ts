@@ -24,6 +24,8 @@ import type {
   SocialSessionSignInResult,
   SocialBrowserSessionSignInResult,
   SocialBrowserSessionCompletion,
+  SocialMergeRequired,
+  MergeSocialSignInInput,
 } from '../client/types.js'; // @hand-written
 import type { CodeMashApi2 } from '../types/api2.dtos.js';
 
@@ -332,6 +334,11 @@ export class AuthModule {
     options: RequestOverrideOptions & { codeVerifier?: string } = {},
   ): Promise<SocialSignInCompletion> => {
     const answer = this.readSocialReturn(url);
+    if (answer.kind === 'mergeRequired') {
+      // The merge route needs the verifier of this start: hand it back (and forget it here).
+      const verifier = options.codeVerifier ?? takePkceVerifier('signIn', answer.provider);
+      return verifier ? { ...answer, codeVerifier: verifier } : answer;
+    }
     if (answer.kind !== 'signIn') return answer;
     const kept = takePkceVerifier('signIn', answer.provider);
     const result = await this.exchangeSocialCode(answer.provider, answer.code, {
@@ -353,6 +360,10 @@ export class AuthModule {
     options: RequestOverrideOptions & { codeVerifier?: string } = {},
   ): Promise<SocialBrowserSessionCompletion> => {
     const answer = this.readSocialReturn(url);
+    if (answer.kind === 'mergeRequired') {
+      const verifier = options.codeVerifier ?? takePkceVerifier('signIn', answer.provider);
+      return verifier ? { ...answer, codeVerifier: verifier } : answer;
+    }
     if (answer.kind !== 'signIn') return answer;
     const kept = takePkceVerifier('signIn', answer.provider);
     const result = await this.exchangeSocialCodeForBrowserSession(answer.provider, answer.code, {
@@ -408,6 +419,7 @@ export class AuthModule {
     options: RequestOverrideOptions & { codeVerifier: string },
   ): Promise<SocialSignInCompletion> => {
     const answer = parseSocialReturn(callbackUrl);
+    if (answer.kind === 'mergeRequired') return { ...answer, codeVerifier: options.codeVerifier };
     if (answer.kind !== 'signIn') return answer;
     const result = await this.exchangeSocialCode(answer.provider, answer.code, options);
     return { kind: 'signedIn', provider: answer.provider, result };
@@ -500,6 +512,113 @@ export class AuthModule {
   };
 
   /**
+   * POST /{version}/membership/auth/social/{provider}/merge — the merge step
+   * (gateway docs/tasks/social-merge-step.md). A sign-in answered
+   * `merge_required` (`readSocialMergeRequired(err)` on a `signInWithIdToken` /
+   * `exchangeSocialCode` error, or `kind: 'mergeRequired'` from
+   * `completeSocialSignIn` / `readSocialReturn`): the provider proved an e-mail
+   * that one of the project's password accounts has but never verified. Ask
+   * the person for that account's password and send it with the ticket. Right
+   * password: the e-mail is verified, the provider is linked to the account,
+   * and the answer is the exchange's (`bearerToken`, `userId`, …) — call
+   * `norbix.setBearerToken(result.bearerToken)`. Wrong password: 401
+   * `CM-ERRORS-MEMBERSHIP-069`, `context.AttemptsLeft` tries left (5 per ticket,
+   * each also counting toward the account's own lockout). A used, expired or
+   * foreign ticket, or a wrong `codeVerifier`: 400 `CM-ERRORS-MEMBERSHIP-070`
+   * (start the sign-in again). Sends no credentials.
+   */
+  mergeSocialSignIn = async (
+    provider: SocialProvider | string,
+    input: MergeSocialSignInInput,
+    options: RequestOverrideOptions = {},
+  ): Promise<SocialSignInResult> => {
+    assertMergeInput(input);
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/merge',
+      method: 'POST',
+      request: {
+        provider,
+        ticket: input.ticket,
+        password: input.password,
+        codeVerifier: input.codeVerifier,
+      },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      ...options,
+    });
+    return socialResultOf(answer);
+  };
+
+  /**
+   * `mergeSocialSignIn` with `mode: 'session'`: the same checks, ending in the
+   * native server session (`sessionId`, no JWT) — for a server relay. Sends no
+   * cookie and no token.
+   */
+  mergeSocialSignInForSession = async (
+    provider: SocialProvider | string,
+    input: MergeSocialSignInInput,
+    options: RequestOverrideOptions = {},
+  ): Promise<SocialSessionSignInResult> => {
+    assertMergeInput(input);
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/merge',
+      method: 'POST',
+      request: {
+        provider,
+        ticket: input.ticket,
+        password: input.password,
+        codeVerifier: input.codeVerifier,
+        mode: 'session',
+      },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      omitCookies: true,
+      ...options,
+    });
+    return socialSessionResultOf(answer);
+  };
+
+  /**
+   * `mergeSocialSignIn` with `mode: 'browserSession'`: the browser gets the
+   * session cookie, the answer carries the user's public data only. Same-site
+   * only (a cross-site call is refused before the ticket is touched).
+   */
+  mergeSocialSignInForBrowserSession = async (
+    provider: SocialProvider | string,
+    input: MergeSocialSignInInput,
+    options: RequestOverrideOptions = {},
+  ): Promise<SocialBrowserSessionSignInResult> => {
+    assertMergeInput(input);
+    const answer = await this.transport.send<CodeMashApi2.SocialSignInTokenResponse | undefined>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{provider}/merge',
+      method: 'POST',
+      request: {
+        provider,
+        ticket: input.ticket,
+        password: input.password,
+        codeVerifier: input.codeVerifier,
+        mode: 'browserSession',
+      },
+      pathParams: ['provider'],
+      scope: 'unauthenticated',
+      requiresBrowserSession: true,
+      ...options,
+    });
+    return socialBrowserResultOf(answer);
+  };
+
+  /**
+   * The `merge_required` answer in a failed `signInWithIdToken` /
+   * `exchangeSocialCode` (a `NorbixError` with `CM-ERRORS-MEMBERSHIP-068`), or
+   * `undefined` when the error is something else. Same as the top-level
+   * `readSocialMergeRequired()` export.
+   */
+  readSocialMergeRequired = readSocialMergeRequired;
+
+  /**
    * A fresh nonce for `signInWithIdToken`: `{ rawNonce, hashedNonce }`. Same as
    * the top-level `createNonce()` export.
    */
@@ -567,5 +686,42 @@ function socialBrowserResultOf(
     displayName: answer?.displayName,
     expiresAt: answer?.expiresAt,
     credentialVersion: answer?.meta?.['credentialVersion'],
+  };
+}
+
+/** The error code of the merge step's "password needed" answer. */
+export const SOCIAL_MERGE_REQUIRED_CODE = 'CM-ERRORS-MEMBERSHIP-068';
+
+function assertMergeInput(input: MergeSocialSignInInput): void {
+  if (!input?.ticket || !input?.password) {
+    throw new NorbixError({
+      message:
+        'mergeSocialSignIn needs the ticket of the merge_required answer and the password of the existing account.',
+      status: 0,
+      code: 'NORBIX_NO_MERGE_INPUT',
+    });
+  }
+}
+
+/**
+ * Read a `merge_required` answer (`CM-ERRORS-MEMBERSHIP-068`, HTTP 409) out of a
+ * failed social sign-in: `{ provider, ticket, email, message, nextStep }`, or
+ * `undefined` when the error is something else. The values come from the
+ * error's `context` (`Ticket`, `Provider`, `Email`, `NextStep`).
+ */
+export function readSocialMergeRequired(err: unknown): SocialMergeRequired | undefined {
+  if (!(err instanceof NorbixError)) return undefined;
+  const item = err.fieldErrors.find((e) => e.errorCode === SOCIAL_MERGE_REQUIRED_CODE);
+  if (!item && err.code !== SOCIAL_MERGE_REQUIRED_CODE) return undefined;
+  const meta = item?.meta ?? {};
+  const ticket = meta['Ticket'] ?? undefined;
+  const provider = meta['Provider'] ?? undefined;
+  if (!ticket || !provider) return undefined;
+  return {
+    provider,
+    ticket,
+    email: meta['Email'] ?? undefined,
+    message: item?.message ?? err.message,
+    nextStep: meta['NextStep'] ?? undefined,
   };
 }

@@ -16,6 +16,15 @@ export function parseSocialReturn(url?: string | URL): SocialReturn {
   const query = queryOf(String(href));
   const provider = query.get('provider') ?? undefined;
   const error = query.get('error');
+  // The merge step (gateway docs/tasks/social-merge-step.md): the e-mail belongs to a password
+  // account that never verified it; the ticket lets the app ask for that account's password.
+  const ticket = query.get('ticket');
+  if (error === 'merge_required' && provider && ticket) {
+    const email = query.get('email');
+    return email
+      ? { kind: 'mergeRequired', provider, ticket, email }
+      : { kind: 'mergeRequired', provider, ticket };
+  }
   if (error) return provider ? { kind: 'error', error, provider } : { kind: 'error', error };
   const code = query.get('code');
   if (!code || !provider) return { kind: 'none' };

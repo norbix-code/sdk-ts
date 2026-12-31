@@ -84,6 +84,8 @@ Sign a project user in with Google, Apple, Microsoft, GitHub, Facebook, X or Okt
 | `exchangeSocialCodeForBrowserSession` | `POST` | the exchange with `mode: 'browserSession'`                                                                    |
 | `completeSocialSignInFromUrl`         | —      | native apps: reads the app callback URL and exchanges the code                                                |
 | `signInWithIdToken`                   | `POST` | `/{version}/membership/auth/social/{provider}/id-token` (native sign-in)                                      |
+| `mergeSocialSignIn`                   | `POST` | `/{version}/membership/auth/social/{provider}/merge` (the merge step after `merge_required`)                  |
+| `readSocialMergeRequired`             | —      | package root and `api.auth`: the `merge_required` answer out of a failed sign-in                              |
 | `createNonce`                         | —      | package root and `api.auth`: `{ rawNonce, hashedNonce }` for `signInWithIdToken`                              |
 
 ```ts
@@ -129,7 +131,7 @@ A plain link has no PKCE (no verifier to keep); the code is still bound to the b
 - `returnUrl` is where the user lands: `?code=…&provider=…` on success, `?error=…` on failure. It must be absolute https (http only on localhost) with its origin in the project's allowed origins, **or** exactly one of the project's **app return addresses** (Membership → App return addresses, e.g. `myapp://auth/callback`; set them with `hub.membership.updateAppReturnUrls`). Without a `returnUrl`, the user lands on the environment's Admin Portal `/oauth/callback`; with no portal either, the start is refused with `CM-ERRORS-MEMBERSHIP-052`. A refused `returnUrl` sends the browser to the portal's `/oauth/callback` with `error=return_url_not_allowed` (JSON 052 without a portal). There are no OAuth modes any more: a new user gets the roles from the Membership sign-up settings, like a password sign-up, and the provider name (`google`, `apple`, `facebook`, …) as a tag.
 - `exchangeSocialCode(provider, code, { codeVerifier? })` answers `{ bearerToken, userId, displayName, expiresAt, credentialVersion }`. The code lasts 2 minutes and works once (`CM-ERRORS-MEMBERSHIP-051` after that). The JWT lives like a remembered sign-in (sliding 30 days, never past 90 days; the SDK swaps in renewed tokens, see README "Sessions"); there is no refresh token and no cookie session, and the SDK does not store it: call `norbix.setBearerToken(bearerToken)`. For a cookie session instead, see [Social sign-in with a cookie session](#social-sign-in-with-a-cookie-session). It has no `passwordChangeRequired`.
 - The sign-in must finish in the browser that started it (a short `HttpOnly` cookie); another browser gets `error=state_mismatch`. On iOS / Android open the start URL in the system browser auth session, not an embedded web view (see [React Native and Expo](#social-sign-in-in-react-native-and-expo)).
-- `error` values on the return page: `access_denied` (or another provider error), `email_in_use` (sign in the usual way, then link this provider), `invite_only`, `user_blocked`, `state_mismatch`, `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
+- `error` values on the return page: `access_denied` (or another provider error), `merge_required` (read as `kind: 'mergeRequired'`, see [The merge step](#the-merge-step-merge_required)), `email_in_use` (the provider is not trusted for this e-mail, or the account has no password: sign in the usual way, then link this provider), `invite_only`, `user_blocked`, `state_mismatch`, `return_url_not_allowed`, `provider_not_available`, `integration_not_configured`, `provider_error`, `account_not_ready`, `no_users_database`, `sign_in_refused`, `no_code`.
 - PKCE errors (HTTP 400):
 
   | Code                       | When                                                                                                                                                                       | Show                                                                              |
@@ -138,6 +140,45 @@ A plain link has no PKCE (no verifier to keep); the code is still bound to the b
   | `CM-ERRORS-MEMBERSHIP-059` | the start's `codeChallenge` is not a 43-character base64url S256 challenge                                                                                                 | a generic error                                                                   |
 
 - A link code (`intent=link`) is never exchanged; see [Link a social account](./membership.md#link-a-social-account).
+
+#### The merge step: `merge_required`
+
+The e-mail the provider proved may already belong to a user who signed up with a **password and never verified the e-mail**. Norbix does not join them on the provider's word alone (a stranger could sign up with your e-mail first and wait for you); instead it asks for that account's password once. On the web the return page gets `?error=merge_required&provider=…&ticket=…&email=k***@example.com`; the native sign-in answers HTTP 409 `CM-ERRORS-MEMBERSHIP-068` with the same values in `context`. The ticket lives 5 minutes and allows 5 password tries. Needs a gateway with the merge step (gateway `docs/tasks/social-merge-step.md`); older gateways answer `email_in_use` as before.
+
+```ts
+// The web return page
+const done = await norbix.api.auth.completeSocialSignIn();
+if (done.kind === 'mergeRequired') {
+  const password = await askForPassword(done.email); // "This e-mail already has an account. Enter its password to connect Google."
+  const result = await norbix.api.auth.mergeSocialSignIn(done.provider, {
+    ticket: done.ticket,
+    password,
+    codeVerifier: done.codeVerifier, // the PKCE verifier of this start, handed back for you
+  });
+  norbix.setBearerToken(result.bearerToken);
+}
+
+// A phone (native sign-in)
+try {
+  const result = await norbix.api.auth.signInWithIdToken('google', { idToken, rawNonce });
+  norbix.setBearerToken(result.bearerToken);
+} catch (err) {
+  const merge = readSocialMergeRequired(err);
+  if (!merge) throw err;
+  const password = await askForPassword(merge.email);
+  const result = await norbix.api.auth.mergeSocialSignIn(merge.provider, {
+    ticket: merge.ticket,
+    password,
+  });
+  norbix.setBearerToken(result.bearerToken);
+}
+```
+
+- `mergeSocialSignIn(provider, { ticket, password, codeVerifier? })` answers the exchange's result (`bearerToken`, `userId` of the social login on the same user, `displayName`, …). The e-mail is marked verified and the provider is linked: the next sign-in with that provider goes straight in, and the password keeps working.
+- Wrong password: a `NorbixError` with `CM-ERRORS-MEMBERSHIP-069` (401), `fieldErrors[0].meta.AttemptsLeft` tries left. Each wrong password also counts toward the account's own lockout (five in a row lock it). After the fifth the ticket is spent.
+- `CM-ERRORS-MEMBERSHIP-070` (400): the ticket is unknown, used up, expired, of another provider, or the `codeVerifier` does not match (then the ticket is spent) — start the sign-in again. `CM-ERRORS-MEMBERSHIP-054` with `context.Reason` `account_locked` or `user_blocked`: the account cannot sign in (offer a password reset / contact the owner).
+- Every error of this flow carries `context.Reason` and `context.NextStep` (what the app does now), so an AI client can act on it.
+- `mergeSocialSignInForSession` and `mergeSocialSignInForBrowserSession` end in the native session instead of a token, like the exchange's session variants.
 
 #### Social sign-in with a cookie session
 
@@ -219,7 +260,7 @@ norbix.setBearerToken(result.bearerToken);
 
 - Providers: `google`, `apple`, `microsoft`, `okta`, `facebook`. GitHub and X have no ID token: use the browser way.
 - `createNonce()` answers `{ rawNonce, hashedNonce }`: a random value and its SHA-256 in hex. Give the provider the value it asks for (see each provider), and send `rawNonce` to Norbix. Norbix accepts the token's nonce as the raw value or as its SHA-256 hex. Send `rawNonce` only when the provider got a nonce: a `rawNonce` with a token that carries none is refused. A token with a nonce works only once.
-- Errors: `CM-ERRORS-MEMBERSHIP-063` (the token was refused; `context.Reason` says why, e.g. a wrong audience or an expired token), `-049` (the provider is not offered in this project), `-054` (refused: `email_in_use`, `invite_only`, …).
+- Errors: `CM-ERRORS-MEMBERSHIP-063` (the token was refused; `context.Reason` says why, e.g. a wrong audience or an expired token), `-049` (the provider is not offered in this project), `-054` (refused: `email_in_use`, `invite_only`, …), `-068` (409, the merge step: `readSocialMergeRequired(err)` gives the ticket, then `mergeSocialSignIn` with the account's password — see [The merge step](#the-merge-step-merge_required)).
 
 **Sign in with Apple** (`expo-apple-authentication`, iOS):
 
