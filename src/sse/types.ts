@@ -69,12 +69,17 @@ export interface NorbixRealtimeAction {
 export type NorbixSseStatus = 'connecting' | 'open' | 'reconnecting' | 'refused' | 'closed';
 
 export interface NorbixSseClientOptions {
-  /** Hub base URL, e.g. https://hub.norbix.ai. */
+  /** Base URL of the host that serves the stream. For an app this is the
+   *  project's API host (`norbix.sse()` and `norbix.aiChat()` fill it in);
+   *  the name is kept from when the Hub was used. */
   hubUrl: string;
   /** API version segment for the stream path. Defaults to "v3". */
   hubVersion?: string;
   /** Bearer token (JWT) OR API key — sent as Authorization: Bearer. */
   token?: string;
+  /** Read at every request (connect, heartbeat, unregister) when `token` is
+   *  not set, so a renewed token is used on reconnect. */
+  getToken?: () => string | undefined;
   /** Project this client belongs to (for project channels). */
   projectId?: string;
   /** Channels to subscribe to on connect, e.g. ["project:{id}:inapp"].
