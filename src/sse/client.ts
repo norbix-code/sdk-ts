@@ -184,7 +184,8 @@ export class NorbixSseClient {
 
   private headers(): Record<string, string> {
     const h: Record<string, string> = {};
-    if (this.opts.token) h['Authorization'] = `Bearer ${this.opts.token}`;
+    const token = this.opts.token ?? this.opts.getToken?.();
+    if (token) h['Authorization'] = `Bearer ${token}`;
     if (this.lastEventId) h['Last-Event-Id'] = this.lastEventId;
     return h;
   }

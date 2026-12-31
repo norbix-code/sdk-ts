@@ -587,3 +587,76 @@ describe('NorbixSseClient — heartbeat keeps the subscription (B1, 2026-12-14)'
     expect(errors).toEqual([]);
   });
 });
+
+describe('norbix.sse()', () => {
+  function realtimeClient(config: { bearerToken?: string } = {}) {
+    const calls: { url: URL; method?: string; auth?: string }[] = [];
+    const streams: ReturnType<typeof openStream>[] = [];
+    const fakeFetch = vi.fn(async (url: string, init?: RequestInit) => {
+      calls.push({
+        url: new URL(url),
+        method: init?.method,
+        auth: (init?.headers as Record<string, string>)?.Authorization,
+      });
+      if (!url.includes('/event-stream')) return new Response('', { status: 200 });
+      const stream = openStream();
+      streams.push(stream);
+      return stream.response;
+    });
+    const norbix = new Norbix({
+      projectId: 'pr_x',
+      baseUrl: { api: 'https://api.test', hub: 'https://hub.invalid' },
+      fetch: fakeFetch as unknown as typeof fetch,
+      ...config,
+    });
+    const opened = () => calls.filter((c) => c.url.pathname === '/event-stream');
+    return { norbix, calls, streams, opened };
+  }
+
+  it('opens, keeps alive and closes the stream on the API host, never on the Hub', async () => {
+    const { norbix, calls, streams } = realtimeClient({ bearerToken: 'user-jwt' });
+    const stream = norbix.sse({ channels: [inAppChannel('pr_x')] });
+    await stream.connect();
+    streams[0]!.push(`data: cmd.onConnect {"id":"sub_1","heartbeatIntervalMs":"5"}\n\n`);
+    await tick(40);
+    stream.close();
+    await stream.whenStopped();
+
+    expect(calls[0]!.url.origin).toBe('https://api.test');
+    expect(calls[0]!.url.pathname).toBe('/event-stream');
+    expect(calls[0]!.url.searchParams.get('channels')).toBe('project:pr_x:inapp');
+    expect(new Set(calls.map((c) => `${c.method} ${c.url.origin}${c.url.pathname}`))).toEqual(
+      new Set([
+        'GET https://api.test/event-stream',
+        'POST https://api.test/event-heartbeat',
+        'POST https://api.test/event-unregister',
+      ]),
+    );
+  });
+
+  it('reads the client token again when it reconnects', async () => {
+    const { norbix, streams, opened } = realtimeClient({ bearerToken: 'old-jwt' });
+    const stream = norbix.sse({ reconnect: { baseDelayMs: 1, maxDelayMs: 2 } });
+    await stream.connect();
+    norbix.setBearerToken('new-jwt');
+    streams[0]!.end();
+    await vi.waitFor(() => expect(opened()).toHaveLength(2));
+    stream.close();
+    await stream.whenStopped();
+
+    expect(opened().map((c) => c.auth)).toEqual(['Bearer old-jwt', 'Bearer new-jwt']);
+  });
+
+  it('keeps a token passed in the options, also after the client token changes', async () => {
+    const { norbix, streams, opened } = realtimeClient({ bearerToken: 'client-jwt' });
+    const stream = norbix.sse({ token: 'own-jwt', reconnect: { baseDelayMs: 1, maxDelayMs: 2 } });
+    await stream.connect();
+    norbix.setBearerToken('new-jwt');
+    streams[0]!.end();
+    await vi.waitFor(() => expect(opened()).toHaveLength(2));
+    stream.close();
+    await stream.whenStopped();
+
+    expect(opened().map((c) => c.auth)).toEqual(['Bearer own-jwt', 'Bearer own-jwt']);
+  });
+});

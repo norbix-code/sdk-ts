@@ -381,10 +381,13 @@ export class Norbix {
   }
 
   /**
-   * Open a realtime / InApp SSE client using this client's hub URL, auth
-   * token, and project. A cookie-session client has no token to give it: pass
-   * `token` in `options` if the stream needs one. Pass `channels` for broadcast/project scope, or omit
-   * them and rely on the user token for user-scoped delivery.
+   * Open a realtime / InApp SSE client on the project's **API** host (the Hub
+   * does not see the events of a project in another region). The client's
+   * token is read again at every connect, so a renewed token is used; a
+   * `token` in `options` is used as given. A cookie-session client has no
+   * token to give it: pass `token` if the stream needs one. Pass `channels`
+   * for broadcast/project scope, or omit them and rely on the user token for
+   * user-scoped delivery.
    *
    * ```ts
    * import { inAppChannel } from '@norbix.ai/ts/sse';
@@ -395,9 +398,9 @@ export class Norbix {
    */
   sse(options: Partial<Omit<NorbixSseClientOptions, 'hubUrl'>> = {}): NorbixSseClient {
     return new NorbixSseClient({
-      hubUrl: this.cfg.baseUrl.hub,
-      hubVersion: this.cfg.hubVersion,
-      token: this.cfg.bearerToken ?? this.cfg.apiKey,
+      hubUrl: this.cfg.baseUrl.api,
+      hubVersion: this.cfg.apiVersion,
+      getToken: () => this.cfg.bearerToken ?? this.cfg.apiKey,
       projectId: this.cfg.projectId,
       fetchImpl: this.cfg.fetch,
       ...options,
