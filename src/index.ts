@@ -22,6 +22,7 @@ export {
 } from './client/errors.js';
 export type { NorbixErrorItem, NorbixErrorPayload, SignInCodeKind } from './client/errors.js';
 export { createNonce, createPkcePair, pkceChallenge } from './client/pkce.js';
+export { readSocialMergeRequired, SOCIAL_MERGE_REQUIRED_CODE } from './api/auth.js';
 export {
   projectHostLabel,
   projectApiBaseUrl,
@@ -50,6 +51,8 @@ export type {
   SocialSignInResult,
   SocialSignInStart,
   SocialSignInUrlOptions,
+  SocialMergeRequired,
+  MergeSocialSignInInput,
 } from './client/types.js';
 export { loadEnvConfig } from './client/env.js';
 export type { EnvConfig } from './client/env.js';

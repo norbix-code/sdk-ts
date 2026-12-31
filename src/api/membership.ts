@@ -1185,6 +1185,28 @@ export class MembershipModule {
   };
 
   /**
+   * POST /{version}/membership/auth/social/{Provider}/merge — the raw call of
+   * the merge step; `api.auth.mergeSocialSignIn(provider, { ticket, password })`
+   * is the same call with a typed answer. Request DTO: MergeSocialSignInRequest.
+   * Hand-written for its scope, like `exchangeSocialSignInCode`: it sends no
+   * credentials (the person is signing in).
+   */
+  mergeSocialSignIn = (
+    request: Partial<CodeMashApi2.MergeSocialSignInRequest> = {} as Partial<CodeMashApi2.MergeSocialSignInRequest>,
+    options: RequestOverrideOptions = {},
+  ): Promise<CodeMashApi2.SocialSignInTokenResponse> => {
+    return this.transport.send<CodeMashApi2.SocialSignInTokenResponse>({
+      target: 'api',
+      path: '/{version}/membership/auth/social/{Provider}/merge',
+      method: 'POST',
+      request,
+      pathParams: ['Provider'],
+      scope: 'unauthenticated',
+      ...options,
+    });
+  };
+
+  /**
    * POST /{version}/membership/auth/{UserId}/link-identity/start — signed in, for
    * yourself only (`userId` is your own `usr_…` or `ct_…`). Answers the
    * provider's sign-in page: send the browser to `authorizeUrl`. The gateway
@@ -1313,6 +1335,9 @@ export class MembershipModule {
     options: RequestOverrideOptions & { codeVerifier?: string } = {},
   ): Promise<LinkIdentityCompletion> => {
     const answer = parseSocialReturn(url);
+    // A link never needs the merge step (the caller is signed in); an unexpected merge_required is an error here.
+    if (answer.kind === 'mergeRequired')
+      return { kind: 'error', error: 'merge_required', provider: answer.provider };
     if (answer.kind !== 'link') return answer;
     const kept = takePkceVerifier('link', answer.provider);
     await this.finishLinkIdentity(userId, answer.code, {

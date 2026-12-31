@@ -6565,6 +6565,54 @@ export module CodeMashApi2 {
   }
 
   /** @description Membership */
+  // @Route("/{version}/membership/auth/social/{Provider}/merge", "POST")
+  // @Api(Description="Membership")
+  // @DataContract
+  export class MergeSocialSignInRequest
+    extends CodeMashRequestBase
+    implements IReturn<SocialSignInTokenResponse>
+  {
+    /** @description The provider of the merge_required answer: google, apple, facebook or github (the providers trusted to prove an e-mail). */
+    // @DataMember
+    // @ApiMember(Description="The provider of the merge_required answer: google, apple, facebook or github (the providers trusted to prove an e-mail).", IsRequired=true)
+    public provider: string;
+
+    /** @description The ticket from the merge_required answer (context.Ticket, or ticket= on the return page). Valid 5 minutes, 5 password tries. */
+    // @DataMember
+    // @ApiMember(Description="The ticket from the merge_required answer (context.Ticket, or ticket= on the return page). Valid 5 minutes, 5 password tries.", IsRequired=true)
+    public ticket: string;
+
+    /** @description The password of the existing account (the one with the e-mail the provider proved). */
+    // @DataMember
+    // @ApiMember(Description="The password of the existing account (the one with the e-mail the provider proved).", IsRequired=true)
+    public password: string;
+
+    /** @description Web sign-ins only: the PKCE code verifier whose S256 was sent as codeChallenge at the start. Required when the start had one, must be left out when it had none (CM-ERRORS-MEMBERSHIP-070, the ticket is used up). Phone sign-ins with an ID token send none. */
+    // @DataMember
+    // @ApiMember(Description="Web sign-ins only: the PKCE code verifier whose S256 was sent as codeChallenge at the start. Required when the start had one, must be left out when it had none (CM-ERRORS-MEMBERSHIP-070, the ticket is used up). Phone sign-ins with an ID token send none.")
+    public codeVerifier?: string;
+
+    /** @description How the sign-in ends: token (default), session or browserSession — as on the exchange. A refused mode never touches the ticket. */
+    // @DataMember
+    // @ApiMember(Description="How the sign-in ends: token (default), session or browserSession — as on the exchange. A refused mode never touches the ticket.")
+    public mode?: string;
+
+    public constructor(init?: Partial<MergeSocialSignInRequest>) {
+      super(init);
+      (Object as any).assign(this, init);
+    }
+    public getTypeName() {
+      return 'MergeSocialSignInRequest';
+    }
+    public getMethod() {
+      return 'POST';
+    }
+    public createResponse() {
+      return new SocialSignInTokenResponse();
+    }
+  }
+
+  /** @description Membership */
   // @Route("/{version}/membership/auth/unblock", "PATCH")
   // @Api(Description="Membership")
   // @DataContract
